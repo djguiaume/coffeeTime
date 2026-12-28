@@ -1,5 +1,5 @@
 ---
-version: 0.5.0
+version: 0.6.0
 name: CoffeeTime
 description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows when the coffee wears off if you stop.
 colors:
@@ -47,6 +47,14 @@ The big cup is a mug with a face. It shows how you are doing right now and goes 
 - Awake: eyes open and blinking, steam, mug full. Right after a coffee and while plenty of caffeine is left.
 - Drowsy: half-closed eyes, coffee lower. Under about 51 mg left (1.6 times the 32 mg line).
 - Asleep: closed eyes, little z's, mug nearly empty. Under 32 mg, or before the first coffee.
+- Asleep wears a nightcap: a band around the rim, a cone that droops to the right, a pompom at its tip.
+- After-lunch dip: tired eyes and a drop of sweat. From 1 to 3 hours after lunch when no coffee was drunk since 30 minutes before lunch.
+- Jittery: huge eyes, coffee spilling, red marks, the mug shakes. Over the cups a day or over 400 mg.
+- Set for the day: closed smiling eyes and a tick. No more coffee is planned and the coffee lasts until the "keep me going until" time.
+- Proud: a wink and sparkles. That time has passed and the coffee never wore off before it.
+- Weekend: sunglasses, swaying. On a skipped Saturday or Sunday.
+- First match wins, in this order: weekend, jittery, asleep, after-lunch dip, drowsy, proud, set, awake.
+- The awake mug's pupils follow the finger or the mouse.
 - The mood and the coffee level use the higher of the caffeine now and in 45 minutes, so a cup you just drank counts at once.
 - Tapping it logs a coffee: coffee pours in, the face goes from how it was to surprised to awake, with a small hop.
 ## Weekends

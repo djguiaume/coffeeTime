@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CoffeeTime</title>
 <meta name="description" content="A simple coffee counter. It tells you when to drink your next coffee so the afternoon stays steady.">
-<meta name="version" content="0.5.0">
+<meta name="version" content="0.6.0">
 <meta name="theme-color" content="#fcfcfa">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 9h17l-2 14q-6 4-13 0z' fill='%238a5530' stroke='%231c1c1e' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M23 12q6-1 5 4t-7 5' fill='none' stroke='%231c1c1e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -67,7 +67,16 @@ svg .halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoi
 #cup .stream{stroke-dasharray:130;stroke-dashoffset:130}
 #cup .f0,#cup .f1{opacity:0}
 #cup .zz{animation:zz 2.6s ease-in-out infinite}
-#cup .awake .lids{animation:blink 3.4s 1s infinite}
+#cup .pupils{transform:translate(var(--lx,0),var(--ly,0))}
+#cup .drop{transform-box:fill-box;animation:drop 2.2s ease-in infinite}
+#cup .tw{transform-box:fill-box;transform-origin:50% 50%;animation:tw 1.8s ease-in-out infinite}
+#cup:not(.pour) .mug.jittery{animation:jit .5s linear infinite}
+#cup:not(.pour) .mug.weekend{animation:sway 3.4s ease-in-out infinite}
+@keyframes drop{0%{transform:translateY(-6px);opacity:0}25%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+@keyframes tw{0%,100%{transform:scale(.5);opacity:.4}50%{transform:scale(1.1);opacity:1}}
+@keyframes jit{0%,100%{transform:translate(-2px,0) rotate(-1deg)}50%{transform:translate(2px,0) rotate(1deg)}}
+@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+#cup .lids{animation:blink 3.4s 1s infinite}
 .pour .stream{animation:pst 1.7s linear}
 .pour .surface{animation:psu 1.7s ease-out}
 .pour .steam{animation:psm 1.7s ease-out}
@@ -84,7 +93,7 @@ svg .halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoi
 @keyframes pf2{0%{opacity:0}66%,100%{opacity:1}}
 @keyframes zz{0%,100%{transform:translate(0,0);opacity:.9}50%{transform:translate(-4px,-7px);opacity:.4}}
 @keyframes blink{0%,92%,100%{transform:none}96%{transform:scaleY(.1)}}
-@media (prefers-reduced-motion:reduce){#cup .zz,#cup .lids,.pour *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#cup .zz,#cup .lids,#cup .drop,#cup .tw,#cup .mug,.pour *{animation:none!important}}
 
 .drop{animation:drop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes drop{from{transform:translateY(-70px);opacity:0}to{transform:none;opacity:1}}
@@ -473,18 +482,41 @@ function drawGraph(list,now,f,crash,todo,pf){
 
 /* How the mug feels: from the caffeine now, or what the last cup will give in 45 minutes. */
 function mugState(){
-  if(!today()||resting())return {mood:"awake",fill:1};
-  const list=S.days[6],v=Math.max(lift(S.now,list),lift(S.now+45,list));
-  return {mood:v<FEEL?"asleep":v<FEEL*1.6?"drowsy":"awake",fill:+(.12+.88*Math.min(1,v/110)).toFixed(2)};
+  if(!today())return {mood:"awake",fill:1};
+  const list=S.days[6],now=S.now,v=Math.max(lift(now,list),lift(now+45,list)),fill=+(.12+.88*Math.min(1,v/110)).toFixed(2);
+  if(resting())return {mood:"weekend",fill:1};
+  const cups=list.filter(c=>c.k!=="decaf").length,mg=list.reduce((a,c)=>a+DOSE[c.k],0),lunch=S.lunchLog[6]??S.lunch;
+  const held=!forecast(list).dips.some(d=>d.to>now&&d.from<S.until);   /* the coffee lasts until the time you set */
+  const mood=cups>S.limit||mg>SAFE?"jittery":v<FEEL?"asleep"
+    :now>=lunch+DIP[0]&&now<=lunch+DIP[1]&&!list.some(c=>c.k!=="decaf"&&c.t>=lunch-30)?"dip"
+    :v<FEEL*1.6?"drowsy":cups&&held&&now>=S.until?"proud":cups&&held&&!plan(list,now).length?"set":"awake";
+  return {mood,fill};
 }
 function mugFace(mood){
   const L=(p,c="var(--ink)",sw=3)=>`<path class="mk" d="${smooth(p.map(q=>[q[0]+j(.4),q[1]+j(.4)]))}" stroke="${c}" stroke-width="${sw}"/>`;
   const ring=(x,y,r)=>{const p=[];for(let a=0;a<=7;a++)p.push([x+Math.cos(a*.9)*r+j(.3),y+Math.sin(a*.9)*r+j(.3)]);return `<path class="mk" d="${smooth(p)}" style="fill:var(--paper)" stroke="var(--ink)" stroke-width="3"/>`};
   const dot=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--ink)"/>`;
-  if(mood==="asleep")return L([[75,98],[89,99]])+L([[111,99],[125,98]])+L([[93,120],[107,120]])+`<g class="zz"><text x="22" y="52" style="font-size:22px;font-weight:800">z</text><text x="36" y="32" style="font-size:16px;font-weight:800">z</text></g>`;
+  const blush=L([[64,112],[71,110]],"var(--blush)",4)+L([[129,110],[136,112]],"var(--blush)",4),paper=d=>`<path d="${d}" fill="var(--paper)"/>`;
+  if(mood==="asleep")return L([[75,98],[89,99]])+L([[111,99],[125,98]])+L([[93,120],[107,120]])
+    /* a floppy nightcap: a band around the rim, a cone that falls to the right, a pompom at its tip */
+    +paper("M48 60Q52 8 122 -4Q172 0 178 44L162 24L150 30L152 60Q100 82 48 60Z")
+    +L([[50,44],[66,20],[94,2],[124,-5],[152,0],[170,18],[177,42]],"var(--ink)",4)+L([[150,44],[149,30],[154,20],[164,24],[174,42]],"var(--ink)",4)
+    +L([[49,45],[72,56],[100,60],[128,56],[151,45]],"var(--ink)",4)+L([[48,58],[72,69],[100,73],[128,69],[152,58]],"var(--ink)",4)
+    +L([[49,45],[48,58]],"var(--ink)",4)+L([[151,45],[152,58]],"var(--ink)",4)
+    +L([[84,22],[80,48]],"var(--pencil)",2.6)+L([[116,12],[108,52]],"var(--pencil)",2.6)
+    +ring(177,51,8)+`<g class="zz"><text x="22" y="52" style="font-size:22px;font-weight:800">z</text><text x="36" y="32" style="font-size:16px;font-weight:800">z</text></g>`;
   if(mood==="drowsy")return L([[75,96],[82,101],[89,96]])+L([[111,96],[118,101],[125,96]])+L([[92,121],[100,119],[108,121]]);
+  if(mood==="dip")return L([[75,95],[82,101],[89,97]])+L([[111,97],[118,101],[125,95]])+L([[88,122],[94,119],[100,122],[106,119],[112,122]])
+    +`<path class="mk drop" d="M134 74q-5 8 0 11q5 -3 0 -11z" style="fill:var(--paper)" stroke="var(--ink)" stroke-width="3"/>`;
+  if(mood==="jittery")return ring(82,98,11)+ring(118,98,11)+dot(82,98,2.2)+dot(118,98,2.2)+L([[84,120],[90,125],[96,119],[102,125],[108,119],[116,124]])
+    +`<path d="M60 62q-3 12 2 14q5 -3 2 -14zM138 62q-3 16 2 18q5 -3 2 -18z" fill="var(--coffee)"/>`
+    +L([[26,84],[36,88]],"var(--crash)")+L([[24,104],[35,104]],"var(--crash)")+L([[186,58],[196,54]],"var(--crash)")+L([[190,138],[200,140]],"var(--crash)");
+  if(mood==="set")return L([[75,100],[82,93],[89,100]])+L([[111,100],[118,93],[125,100]])+L([[86,117],[100,128],[114,117]])+blush+L([[168,36],[176,46],[192,22]]);
+  if(mood==="proud")return L([[75,99],[82,94],[89,99]])+ring(118,98,8)+dot(118,99,3.6)+L([[110,84],[126,81]])+L([[86,120],[100,126],[116,115]])+blush
+    +[[30,60,9],[180,44,7],[22,118,6]].map((q,i)=>`<path class="mk tw" style="animation-delay:${i*.5}s" d="M${q[0]} ${q[1]-q[2]}Q${q[0]} ${q[1]} ${q[0]+q[2]} ${q[1]}Q${q[0]} ${q[1]} ${q[0]} ${q[1]+q[2]}Q${q[0]} ${q[1]} ${q[0]-q[2]} ${q[1]}Q${q[0]} ${q[1]} ${q[0]} ${q[1]-q[2]}Z" stroke="var(--ink)" stroke-width="3"/>`).join("");
+  if(mood==="weekend")return `<path d="M68 90h28q2 16 -14 16q-16 0 -14 -16zM104 90h28q2 16 -14 16q-16 0 -14 -16z" fill="var(--ink)"/>`+L([[96,92],[104,92]])+L([[68,91],[54,86]])+L([[132,91],[148,86]])+L([[87,117],[100,126],[113,117]]);
   if(mood==="wow")return ring(82,98,8)+ring(118,98,8)+dot(82,98,2.6)+dot(118,98,2.6)+ring(100,121,5.5);
-  return `<g class="lids">${ring(82,98,8)+ring(118,98,8)+dot(82,99,3.6)+dot(118,99,3.6)}</g>`+L([[84,117],[100,128],[116,117]])+L([[64,112],[71,110]],"var(--blush)",4)+L([[129,110],[136,112]],"var(--blush)",4);
+  return `<g class="lids">${ring(82,98,9)+ring(118,98,9)}<g class="pupils">${dot(82,99,4)+dot(118,99,4)}</g></g>`+L([[84,117],[100,128],[116,117]])+blush;
 }
 function drawCup(was){ /* the mug you tap. "was" is how it looked just before a coffee, for the wake-up */
   const st=mugState(),steam=x=>`<path class="mk" d="${smooth([[x,40],[x-6+j(1),31],[x+5+j(1),22],[x-3+j(1),13],[x+2,6]])}" stroke="var(--pencil)" stroke-width="2.6"/>`;
@@ -493,7 +525,7 @@ function drawCup(was){ /* the mug you tap. "was" is how it looked just before a 
   $("cup").innerHTML=`<svg viewBox="4 -8 202 180" aria-hidden="true">
     <path class="mk stream" d="M100 -60V52" stroke="var(--coffee)" stroke-width="9"/>
     <g class="mug ${st.mood}">
-      ${st.mood==="awake"&&today()?`<g class="steam">${steam(88)+steam(110)}</g>`:""}
+      ${["awake","set","proud","weekend"].includes(st.mood)&&today()?`<g class="steam">${steam(88)+steam(110)}</g>`:""}
       <path d="M50 58L54 140Q100 166 146 140L150 58Z" fill="var(--paper)"/>
       <path class="mk" d="${wob([[50,58],[50,100],[54,138],[72,154],[100,158],[128,154],[146,138],[150,100],[150,58]])}" stroke="var(--ink)" stroke-width="4.4"/>
       <path class="mk" d="${wob([[150,78],[176,78],[182,104],[168,124],[148,126]])}" stroke="var(--ink)" stroke-width="4.4"/>
@@ -524,6 +556,10 @@ function openSheet(id){
   $({coffee:"kindCoffee",double:"kindDouble",decaf:"kindDecaf"}[editing?editing.k:"coffee"]).checked=true;
   $("entrySheet").showModal();
 }
+addEventListener("pointermove",ev=>{   /* the awake mug looks at your finger */
+  const r=$("cup").getBoundingClientRect(),dx=ev.clientX-(r.left+r.width/2),dy=ev.clientY-(r.top+r.height*.45),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/120)*4;
+  $("cup").style.setProperty("--lx",(dx/d*k).toFixed(1)+"px");$("cup").style.setProperty("--ly",(dy/d*k).toFixed(1)+"px");
+});
 $("cup").addEventListener("click",()=>{
   if(resting())return;
   if(!today())return openSheet();
