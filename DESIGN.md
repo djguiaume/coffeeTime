@@ -1,5 +1,5 @@
 ---
-version: gamma
+version: 0.1.0
 name: CoffeeTime
 description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows the crash you get if you stop.
 colors:
