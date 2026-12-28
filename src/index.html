@@ -59,7 +59,7 @@ svg .halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoi
 .sip svg{animation:tilt .7s ease-in-out}
 @keyframes sip{0%{transform:translateY(0)}45%{transform:translateY(64px)}100%{transform:translateY(0)}}
 @keyframes tilt{0%,100%{transform:rotate(0)}40%{transform:rotate(-14deg)}}
-.also{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
+.also{display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(12px,4vw,22px);font-size:clamp(16px,3.9vw,18px)}
 .tally{margin:0;font-weight:600;text-align:center}
 .why{justify-self:center;font-size:16px;color:var(--pencil);font-weight:600;text-decoration-style:wavy;text-underline-offset:5px;min-height:44px;display:inline-flex;align-items:center}
 
@@ -395,8 +395,9 @@ function drawGraph(list,now,f,crash,todo,pf){
     const q=pf.pts.find(v=>v.t>=Math.min(todo[todo.length-1]+100,DAYEND-300)),q2=pf.pts.find(v=>v.t>=q.t+180),ang=Math.atan2(Y(q2.v)-Y(q.v),X(q2.t)-X(q.t))*180/Math.PI;
     s+=`<text x="${X(q.t)}" y="${Y(q.v)-13}" transform="rotate(${ang.toFixed(1)} ${X(q.t)} ${Y(q.v)-13})">${w("plan")}</text>`}
   s+=`<path class="mk" d="${stroke(L-8,base,R+8,base,1)}" stroke="var(--ink)" stroke-width="3"/>`;
-  /* dip note with an arrow, like the crash note. When the line leaves no room above it, the note goes up beside "now". */
-  if(zb>za){const zc=(za+zb)/2,yc=dipY(zc),len=w("dipZone").length*8.6;
+  /* dip note with an arrow, like the crash note. When the line leaves no room above it, the note goes up beside "now".
+     A crash that starts inside the dip has its own note, and one is enough. */
+  if(zb>za&&!(crash&&crash.from<lt+DIP[1])){const zc=(za+zb)/2,yc=dipY(zc),len=w("dipZone").length*8.6;
     /* the words go on the side where the line is lower, and stop before the crash note */
     let tx=topY(za)<topY(zb)?za-8:zb+8-len;if(crash&&tx+len>X(crash.from)-16)tx=Math.min(zb+8,X(crash.from)-16)-len;
     tx=Math.max(Math.min(tx,R-len),L);
