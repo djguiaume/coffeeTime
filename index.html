@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CoffeeTime</title>
 <meta name="description" content="A simple coffee counter. It tells you when to drink your next coffee so the afternoon stays steady.">
-<meta name="version" content="0.7.0">
+<meta name="version" content="0.9.0">
 <meta name="theme-color" content="#fcfcfa">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 9h17l-2 14q-6 4-13 0z' fill='%238a5530' stroke='%231c1c1e' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M23 12q6-1 5 4t-7 5' fill='none' stroke='%231c1c1e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -20,6 +20,7 @@
   --crash:#e2372b;      /* red marker: the after-lunch dip and going over a limit, nothing else */
   --pencil:#6f6f76;     /* pencil: hours and small notes */
   --blush:#e9a39a;      /* the mug's cheeks */
+  --latte:#cfa57a;      /* the coffee seen through the latte glass */
   --hand:"Shantell Sans","Comic Neue","Segoe Print",cursive;
 }
 *{box-sizing:border-box;min-width:0}
@@ -65,7 +66,7 @@ svg .halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoi
 #cup .mug,#cup .steam,#cup .lids,#cup .zz{transform-box:fill-box;transform-origin:50% 100%}
 #cup .surface{transform-box:fill-box;transform-origin:50% 50%;transform:scale(var(--fill,1))}
 #cup .lids{transform-origin:50% 50%}
-#cup .stream{stroke-dasharray:130;stroke-dashoffset:130}
+#cup .stream{stroke-dasharray:220;stroke-dashoffset:220}
 #cup .f0,#cup .f1{opacity:0}
 #cup .zz{animation:zz 2.6s ease-in-out infinite}
 #cup .pupils{transform:translate(var(--lx,0),var(--ly,0))}
@@ -81,11 +82,37 @@ svg .halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoi
 .pour .stream{animation:pst 1.7s linear}
 .pour .surface{animation:psu 1.7s ease-out}
 .pour .steam{animation:psm 1.7s ease-out}
+/* the latte glass shows its coffee through the side */
+#cup .level{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--fill,1))}
+.pour .level{animation:psl 1.7s ease-out}
+@keyframes psl{0%,14%{transform:scaleY(var(--was,.12))}60%{transform:scaleY(1.05)}72%,100%{transform:scaleY(var(--fill,1))}}
+/* each cup has its own way of waiting when it is awake, and of reacting to a coffee */
+#cup .saucer{transform-box:fill-box;transform-origin:50% 100%}
+#cup[data-cup=espresso]:not(.pour) .mug:is(.awake,.set,.proud){animation:buzz .45s ease-in-out infinite}
+#cup[data-cup=espresso] .lids{animation-duration:1.7s}
+#cup[data-cup=takeaway]:not(.pour) .mug:is(.awake,.set,.proud){animation:pace 1.6s ease-in-out infinite}
+#cup[data-cup=bowl]:not(.pour) .mug:is(.awake,.set,.proud){animation:rock 4.6s ease-in-out infinite}
+#cup[data-cup=bowl] .lids{animation-duration:6s}
+#cup[data-cup=glass]:not(.pour) .mug:is(.awake,.set,.proud){animation:tall 3.2s ease-in-out infinite}
+@keyframes buzz{0%,100%{transform:none}50%{transform:translateY(-2.5px)}}
+@keyframes pace{0%,100%{transform:translateX(-5px) rotate(3deg)}50%{transform:translateX(5px) rotate(5deg)}}
+@keyframes rock{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes tall{0%,100%{transform:none}50%{transform:scale(.985,1.035)}}
 .pour .mug{animation:phop 1.7s ease-out}
+.pour[data-cup=espresso] .mug{animation:hops 1.7s ease-out}
+.pour[data-cup=espresso] .saucer{animation:rattle 1.7s linear}
+.pour[data-cup=takeaway] .mug{animation:dash 1.7s ease-in-out}
+.pour[data-cup=bowl] .mug{animation:roll 1.7s ease-in-out}
+.pour[data-cup=glass] .mug{animation:pose 1.7s ease-in-out}
+@keyframes hops{0%,62%,74%,86%,100%{transform:none}68%{transform:translateY(-22px)}80%{transform:translateY(-16px) rotate(-5deg)}92%{transform:translateY(-10px) rotate(5deg)}}
+@keyframes rattle{0%,74%,100%{transform:none}78%{transform:rotate(-2.5deg)}84%{transform:rotate(2.5deg)}90%{transform:rotate(-2deg)}96%{transform:rotate(1.5deg)}}
+@keyframes dash{0%,62%,100%{transform:none}68%{transform:translateX(-10px) rotate(-8deg)}78%{transform:translateX(40px) rotate(14deg)}88%{transform:translateX(-16px) rotate(-10deg)}95%{transform:translateX(4px) rotate(4deg)}}
+@keyframes roll{0%,60%,100%{transform:none}68%{transform:rotate(-11deg)}78%{transform:rotate(9deg)}88%{transform:rotate(-5deg)}95%{transform:rotate(3deg)}}
+@keyframes pose{0%,62%,100%{transform:none}70%{transform:scale(.9,1.16)}78%{transform:scale(.92,1.14) skewX(-7deg)}86%{transform:scale(.92,1.14) skewX(7deg)}93%{transform:scale(1.04,.96)}}
 .pour .f0{animation:pf0 1.7s steps(1)}
 .pour .f1{animation:pf1 1.7s steps(1)}
 .pour .f2{animation:pf2 1.7s steps(1)}
-@keyframes pst{0%{stroke-dashoffset:130}18%,48%{stroke-dashoffset:0}64%,100%{stroke-dashoffset:-130}}
+@keyframes pst{0%{stroke-dashoffset:220}18%,48%{stroke-dashoffset:0}64%,100%{stroke-dashoffset:-220}}
 @keyframes psu{0%,14%{transform:scale(var(--was,.12))}60%{transform:scale(1.07)}72%,100%{transform:scale(var(--fill,1))}}
 @keyframes psm{0%,65%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
 @keyframes phop{0%,64%,100%{transform:none}74%{transform:translateY(-12px) scale(.97,1.04)}84%{transform:scale(1.04,.95)}}
@@ -94,7 +121,7 @@ svg .halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoi
 @keyframes pf2{0%{opacity:0}66%,100%{opacity:1}}
 @keyframes zz{0%,100%{transform:translate(0,0);opacity:.9}50%{transform:translate(-4px,-7px);opacity:.4}}
 @keyframes blink{0%,92%,100%{transform:none}96%{transform:scaleY(.1)}}
-@media (prefers-reduced-motion:reduce){#cup .zz,#cup .lids,#cup .drop,#cup .tw,#cup .mug,.pour *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#cup .zz,#cup .lids,#cup .drop,#cup .tw,#cup .mug,#cup .saucer,.pour *{animation:none!important}}
 
 .fall{animation:fall .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes fall{from{transform:translateY(-70px);opacity:0}to{transform:none;opacity:1}}
@@ -114,6 +141,10 @@ dialog form{display:grid;gap:2px}
 .row input[type=time],.row input[type=number]{flex:none;min-width:118px;height:48px;border:2.5px solid var(--ink);background:transparent;padding:0 10px;font-size:19px;border-radius:10px 12px 9px 13px}
 .row input[type=number]{width:118px}
 .pick{display:flex;gap:6px}
+.row.tall{display:grid;justify-content:stretch;gap:2px;padding:10px 0 6px}
+.pick.icons{flex-wrap:wrap;gap:2px}
+.pick.icons span{height:46px;width:46px;padding:0;justify-content:center}
+.pick.icons svg{width:38px;height:auto;overflow:visible}
 .pick{flex:none}
 .pick label{position:relative;display:block;flex:none}
 .pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
@@ -218,6 +249,8 @@ dialog form{display:grid;gap:2px}
     <div class="row"><label for="limitLast" id="limitLastLabel"></label><input type="time" id="limitLast" required></div>
     <div class="row"><label for="limitUntil" id="limitUntilLabel"></label><input type="time" id="limitUntil" required></div>
     <div class="row"><label for="limitLunch" id="limitLunchLabel"></label><input type="time" id="limitLunch" required></div>
+    <div class="row tall"><span id="cupLabel"></span><div class="pick icons" role="radiogroup" aria-labelledby="cupLabel" id="cupPick"></div></div>
+    <div class="row tall"><span id="iconLabel"></span><div class="pick icons" role="radiogroup" aria-labelledby="iconLabel" id="iconPick"></div></div>
     <div class="row"><span id="wkLabel"></span>
       <div class="pick" role="radiogroup" aria-labelledby="wkLabel">
         <label><input type="radio" name="wk" id="wkOn" value="1"><span id="wkOnText"></span></label>
@@ -243,6 +276,8 @@ dialog form{display:grid;gap:2px}
 /* ---------- words ---------- */
 const WORDS={
 en:{limits:"settings",
+  cupPick:"Cup",c_mug:"Mug",c_espresso:"Espresso cup",c_takeaway:"Takeaway cup",c_bowl:"Breakfast bowl",c_glass:"Latte glass",
+  iconPick:"Lunch drawing",i_bowl:"Bowl with a spoon",i_noodles:"Noodles",i_pot:"Cooking pot",i_wedge:"Sandwich",i_stack:"Stacked sandwich",i_baguette:"Baguette",i_cutlery:"Fork and knife",
   wk:"Saturday and Sunday",wkOn:"Track",wkOff:"Skip",hWeekend:"Enjoy your weekend",sWeekend:"No tracking on Saturday and Sunday. Coffee whenever you like.",tapWeekend:"Back on Monday",
   hFirst:"First coffee whenever you like",sFirst:"You usually start around <b>{t}</b>.",
   hNext:"Next coffee at {t}",sNext:"In {d}. Stop here and it wears off around <b>{c}</b>.",sNextOk:"In {d}.",
@@ -258,6 +293,8 @@ en:{limits:"settings",
   cupsDay:"Cups a day, at most",until:"Keep me going until",hEnough:"No more coffee needed today",lastAt:"Last coffee at",lang:"Language",exportB:"Copy my data",copied:"Copied. Paste it anywhere to keep it.",noCopy:"Copying is blocked here.",
   graphLabel:"Drawing of today's coffees, the next ones planned and when the coffee wears off"},
 fr:{limits:"réglages",
+  cupPick:"Tasse",c_mug:"Mug",c_espresso:"Tasse à espresso",c_takeaway:"Gobelet à emporter",c_bowl:"Bol",c_glass:"Verre à latte",
+  iconPick:"Dessin du déjeuner",i_bowl:"Bol avec une cuillère",i_noodles:"Nouilles",i_pot:"Cocotte",i_wedge:"Sandwich",i_stack:"Sandwich empilé",i_baguette:"Baguette",i_cutlery:"Fourchette et couteau",
   wk:"Samedi et dimanche",wkOn:"Suivre",wkOff:"Ignorer",hWeekend:"Bon week-end",sWeekend:"Pas de suivi le samedi ni le dimanche. Café quand vous voulez.",tapWeekend:"De retour lundi",
   hFirst:"Premier café quand vous voulez",sFirst:"D'habitude vous commencez vers <b>{t}</b>.",
   hNext:"Prochain café à {t}",sNext:"Dans {d}. Sans lui, plus d'effet vers <b>{c}</b>.",sNextOk:"Dans {d}.",
@@ -288,14 +325,16 @@ const clockNow=()=>{const d=new Date(),t=d.getHours()*60+d.getMinutes();return t
 const dayDate=back=>{const d=new Date(Date.now()-DAY0*60000);d.setDate(d.getDate()-back);return d};
 const dayKey=back=>{const d=dayDate(back);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(x){}
-const S={lang:store.lang||((navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en"),limit:store.limit||5,last:store.last||900,lunch:store.lunch||750,lunchLog:[],weekends:store.weekends!==false,until:store.until||1080,now:clockNow(),day:6,undo:null,fresh:null,seed:7,keys:[],days:[]};
+const CUPS=["mug","espresso","takeaway","bowl","glass"];   /* the cup characters you can choose from */
+const LUNCH=["bowl","noodles","pot","wedge","stack","baguette","cutlery"];
+const S={lang:store.lang||((navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en"),limit:store.limit||5,last:store.last||900,lunch:store.lunch||750,lunchLog:[],weekends:store.weekends!==false,until:store.until||1080,lunchIcon:LUNCH.includes(store.lunchIcon)?store.lunchIcon:"bowl",cup:CUPS.includes(store.cup)?store.cup:"mug",now:clockNow(),day:6,undo:null,fresh:null,seed:7,keys:[],days:[]};
 function loadDays(){ /* the last seven days, today last */
   S.keys=[6,5,4,3,2,1,0].map(dayKey);
   S.days=S.keys.map(k=>((store.days||{})[k]||[]).filter(c=>DOSE[c.k]&&c.t>=0).map(c=>e(+c.t,c.k)));
   S.lunchLog=S.keys.map(k=>{const t=(store.lunchLog||{})[k];return t>=0?+t:null});   /* a lunch logged that day, or null for the usual time */
 }
 function save(){
-  store={lang:S.lang,limit:S.limit,last:S.last,lunch:S.lunch,weekends:S.weekends,until:S.until,lunchLog:Object.fromEntries(S.keys.map((k,i)=>[k,S.lunchLog[i]]).filter(x=>x[1]!=null)),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({t:c.t,k:c.k}))]))};
+  store={lang:S.lang,limit:S.limit,last:S.last,lunch:S.lunch,weekends:S.weekends,until:S.until,lunchIcon:S.lunchIcon,cup:S.cup,lunchLog:Object.fromEntries(S.keys.map((k,i)=>[k,S.lunchLog[i]]).filter(x=>x[1]!=null)),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({t:c.t,k:c.k}))]))};
   try{localStorage.setItem(KEY,JSON.stringify(store))}catch(x){}
 }
 loadDays();
@@ -349,6 +388,29 @@ function smooth(p){ /* a soft line through points */
   for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;d+=`Q${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`}
   const z=p[p.length-1];return d+`L${z[0].toFixed(1)} ${z[1].toFixed(1)}`;
 }
+/* the lunch marks you can choose from. Each fits a box about 44 wide and 34 high, centred on 0,0 and standing on y = 13 */
+function lunchIcon(kind,col="var(--ink)"){
+  const W=(p,a=.3)=>p.map(q=>[q[0]+j(a),q[1]+j(a)]),f=n=>n.toFixed(1),PEN="var(--pencil)",COF="var(--coffee)",PAPER="var(--paper)";
+  const path=(d,sw,c,fill)=>`<path class="mk" d="${d}" stroke="${c}" stroke-width="${sw}" style="fill:${fill}"/>`;
+  const C=(p,sw=2.2,c=col,fill="none")=>path(smooth(W(p)),sw,c,fill);
+  const O=(p,sw=2.2)=>{const q=W(p),n=q.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],s0=m(q[n-1],q[0]);let d=`M${f(s0[0])} ${f(s0[1])}`;for(let i=0;i<n;i++){const e=m(q[i],q[(i+1)%n]);d+=`Q${f(q[i][0])} ${f(q[i][1])} ${f(e[0])} ${f(e[1])}`}return path(d+"Z",sw,col,PAPER)};
+  const P=(p,sw=2.2)=>path("M"+W(p).map(q=>f(q[0])+" "+f(q[1])).join("L")+"Z",sw,col,PAPER);
+  const S=(p,sw=2.2,c=col)=>path("M"+W(p,.25).map(q=>f(q[0])+" "+f(q[1])).join("L"),sw,c,"none");
+  const steam=(x,y)=>C([[x,y],[x-2,y-4],[x+2,y-7],[x,y-11]],1.7,PEN);
+  const bowl=()=>C([[-17,-1],[-13,8],[-6,12],[6,12],[13,8],[17,-1]],2.4,col,PAPER)+S([[-17,-1],[17,-1]],2.4)+S([[-7,12.5],[7,12.5]],2.4);
+  const at=(x,g)=>`<g transform="translate(${x} 0)">${g}</g>`;
+  switch(kind){
+    case "noodles":return C([[-13,-2],[-9,-7],[-5,-3],[-1,-8],[3,-3],[7,-7],[11,-2]],2,COF)+bowl()+S([[2,-3],[15,-17]],2)+S([[7,-2],[20,-14]],2);
+    case "pot":return C([[-14,-3],[-13,9],[-9,13],[9,13],[13,9],[14,-3]],2.4,col,PAPER)+C([[-13,-4],[-9,-10],[0,-12],[9,-10],[13,-4]],2.3,col,PAPER)+S([[-16,-3.5],[16,-3.5]],2.6)
+      +O([[0,-16.5],[2.5,-14.5],[0,-12.5],[-2.5,-14.5]],1.8)+S([[-15,1],[-20,1]],2.4)+S([[15,1],[20,1]],2.4)+steam(-9,-13)+steam(9,-13);
+    case "wedge":return P([[-12,13],[18,13],[18,-11]])+P([[-18,9],[12,9],[12,-15]])+S([[12,9],[18,13]])+S([[12,-15],[18,-11]])+S([[-18,9],[-12,13]])+S([[-9,5],[8,5],[8,-8]],1.6,PEN)+C([[13.5,7],[16.5,3],[13.5,-1],[16.5,-5]],1.8,COF);
+    case "stack":return O([[-17,-3],[-17,-11],[-8,-15],[8,-15],[17,-11],[17,-3]],2.3)+S([[-17,-3],[17,-3]],2.3)
+      +C([[-19,1],[-14,4],[-9,0],[-4,4],[1,0],[6,4],[11,0],[16,4],[19,1]],2,COF)+S([[-16,7],[16,7]],2.2,PEN)+P([[-17,9],[17,9],[15,13],[-15,13]],2.3);
+    case "baguette":return `<g transform="rotate(-14)">${O([[-21,1],[-18,-7],[0,-10],[18,-7],[21,1],[18,8],[0,10],[-18,8]],2.3)}${C([[-18,1],[-13,4],[-8,0],[-3,4],[2,0],[7,4],[12,0],[18,2]],2,COF)}${S([[-10,-7],[-7,-3]],1.6,PEN)}${S([[-1,-8],[2,-4]],1.6,PEN)}${S([[8,-7],[11,-3]],1.6,PEN)}</g>`;
+    case "cutlery":return at(-8,S([[0,14],[0,-3]],2.6)+S([[-6,-15],[-6,-6],[-3,-3],[3,-3],[6,-6],[6,-15]],2.4)+S([[0,-15],[0,-4]],2.2))+at(9,S([[0,14],[0,-1]],2.6)+C([[0,-1],[0,-15],[5,-11],[6,-3],[0,-1]],2.3,col,PAPER));
+    default:return bowl()+S([[8,-2],[18,-13]],2.2)+steam(-7,-5)+steam(1,-5);
+  }
+}
 function stroke(x1,y1,x2,y2,a=1.3){ /* a straight line drawn by hand */
   const n=Math.max(2,Math.ceil(Math.hypot(x2-x1,y2-y1)/45)),p=[];
   for(let i=0;i<=n;i++)p.push([x1+(x2-x1)*i/n+(i&&i<n?j(a):0),y1+(y2-y1)*i/n+(i&&i<n?j(a):0)]);
@@ -358,14 +420,23 @@ function scribble(x1,x2,topY,baseY,step=7){ /* colouring in with a marker */
   const p=[];for(let x=x1;x<x2;x+=step){const tx=Math.min(x+step*.9,x2);p.push([x+j(1),baseY-2+j(1)]);p.push([tx+j(1),Math.min(topY(tx)+3+j(1.2),baseY-2)])}
   return p.length>1?"M"+p.map(q=>q[0].toFixed(1)+" "+q[1].toFixed(1)).join("L"):"";
 }
-function cupShape(x,y,s,fill,col="var(--ink)",sw=2.4,face=false){ /* a little mug like the big one; x,y is the middle of its base */
-  const P=(a,b)=>[x+a*s+j(.4),y+b*s+j(.4)];
-  const body=smooth([P(-9,-17),P(-9,-7),P(-7.5,-1.5),P(0,0),P(7.5,-1.5),P(9,-7),P(9,-17)]),rim=stroke(x-10*s,y-17*s,x+10*s,y-17*s,.5);
-  const handle=smooth([P(9,-13.5),P(14.5,-13.5),P(15,-8),P(9,-5.5)]);
-  let f=`<path d="M${x-9*s} ${y-17*s}V${y-4*s}Q${x} ${y+2*s} ${x+9*s} ${y-4*s}V${y-17*s}Z" fill="var(--paper)"/>`;
-  if(fill)f+=`<path class="mk" d="M${x-5.5*s} ${y-13.6*s}H${x+5.5*s}" stroke="${fill}" stroke-width="${4*s}"/>`;
-  if(face)f+=`<circle cx="${x-3.4*s}" cy="${y-8*s}" r="${1.15*s}" fill="${col}"/><circle cx="${x+3.4*s}" cy="${y-8*s}" r="${1.15*s}" fill="${col}"/><path class="mk" d="M${x-3*s} ${y-4.8*s}Q${x} ${y-2.4*s} ${x+3*s} ${y-4.8*s}" stroke="${col}" stroke-width="1.5"/>`;
-  return f+`<path class="mk" d="${body}" stroke="${col}" stroke-width="${sw}"/><path class="mk" d="${rim}" stroke="${col}" stroke-width="${sw}"/><path class="mk" d="${handle}" stroke="${col}" stroke-width="${sw}"/>`;
+const SMALL={   /* b body, h handle, t rim height, r half the rim, f half the coffee mark */
+  mug:{b:[[-9,-17],[-9,-7],[-7.5,-1.5],[0,0],[7.5,-1.5],[9,-7],[9,-17]],h:[[9,-13.5],[14.5,-13.5],[15,-8],[9,-5.5]],t:-17,r:10,f:5.5,e:3.4},
+  espresso:{b:[[-9,-13.5],[-8.5,-8],[-5.5,-3],[0,-2],[5.5,-3],[8.5,-8],[9,-13.5]],h:[[9,-11],[13.5,-11],[14,-7],[8.5,-5.5]],t:-13.5,r:10,f:5.5,e:3.4,saucer:1},
+  takeaway:{b:[[-7.5,-15],[-7,-12],[-5.5,-.5],[0,0],[5.5,-.5],[7,-12],[7.5,-15]],t:-15,r:9,f:0,e:2.8,lid:1},
+  bowl:{b:[[-12,-12.5],[-10.5,-6],[-6,-1.5],[0,-.5],[6,-1.5],[10.5,-6],[12,-12.5]],t:-12.5,r:13,f:8,e:3.6},
+  glass:{b:[[-7,-19],[-7,-9],[-6.4,-2],[0,0],[6.4,-2],[7,-9],[7,-19]],h:[[7,-14.5],[11.5,-14.5],[12,-8.5],[7,-6.5]],t:-19,r:8,f:4,e:2.8}
+};
+function cupShape(x,y,s,fill,col="var(--ink)",sw=2.4,face=false,kind=S.cup){ /* a little cup like the big one; x,y is the middle of its base */
+  const m=SMALL[kind]||SMALL.mug,P=(a,b)=>[x+a*s+j(.4),y+b*s+j(.4)],ln=(d,c=col,width=sw)=>`<path class="mk" d="${d}" stroke="${c}" stroke-width="${width}"/>`;
+  let f=`<path d="M${m.b.map(q=>(x+q[0]*s).toFixed(1)+" "+(y+q[1]*s).toFixed(1)).join("L")}Z" fill="var(--paper)"/>`;
+  if(fill&&m.f)f+=ln(`M${x-m.f*s} ${y+(m.t+3.4)*s}H${x+m.f*s}`,fill,4*s);
+  if(face){const ey=y+m.t*.47*s,my=y+m.t*.28*s;f+=`<circle cx="${x-m.e*s}" cy="${ey}" r="${1.15*s}" fill="${col}"/><circle cx="${x+m.e*s}" cy="${ey}" r="${1.15*s}" fill="${col}"/>`+ln(`M${x-3*s} ${my}Q${x} ${my+2.4*s} ${x+3*s} ${my}`,col,1.5)}
+  f+=ln(smooth(m.b.map(q=>P(q[0],q[1]))))+ln(stroke(x-m.r*s,y+m.t*s,x+m.r*s,y+m.t*s,.5));
+  if(m.h)f+=ln(smooth(m.h.map(q=>P(q[0],q[1]))));
+  if(m.saucer)f+=ln(stroke(x-13*s,y,x+13*s,y,.4));
+  if(m.lid)f+=ln(`M${x-6.5*s} ${y+m.t*s}L${x-5.5*s} ${y+(m.t-3.4)*s}H${x+5.5*s}L${x+6.5*s} ${y+m.t*s}`,col,sw)+(fill?ln(`M${x-4*s} ${y+(m.t-1.7)*s}H${x+4*s}`,fill,2.2*s):"");
+  return f;
 }
 
 /* ---------- drawing ---------- */
@@ -527,12 +598,10 @@ function drawGraph(list,now,f,crash,todo,pf){
     for(const q of dots.filter((_,k)=>k%3===0)){if(q[0]+len>R+8)break;
       const y=Math.min(...dots.filter(d=>d[0]>=q[0]-4&&d[0]<=q[0]+len+4).map(d=>d[1]))-8,b=[q[0]-3,y-14,q[0]+len+3,y+3];
       if(y>16&&!messy(b,way.taken)){s+=`<text class="halo" x="${q[0]}" y="${y}">${t}</text>`;break}}}
-  /* lunch is a plate with a fork and a knife, on the line: in ink when logged, in pencil at the usual time */
-  {const x=X(lt),y=base,col=logged?"var(--ink)":"var(--pencil)",sw=logged?2.4:2,ring=r=>{const p=[];for(let a=0;a<=7;a++)p.push([x+Math.cos(a*.9)*r+j(.4),y+Math.sin(a*.9)*r+j(.4)]);return smooth(p)};
-    s+=`<g class="cupmark" data-lunch="1" role="button" tabindex="0" aria-label="${w("lunch")} ${hm(lt)}"><rect x="${x-24}" y="${y-24}" width="48" height="48" fill="transparent"/><rect x="${x-21}" y="${y-13}" width="42" height="26" rx="6" fill="var(--paper)"/>
-      <path class="mk" d="${ring(7.5)}" stroke="${col}" stroke-width="${sw}"/>
-      <path class="mk" d="M${x-15} ${y-11}V${y+11}M${x-18.5} ${y-11}V${y-5}Q${x-15} ${y-1} ${x-11.5} ${y-5}V${y-11}" stroke="${col}" stroke-width="${sw-.4}"/>
-      <path class="mk" d="M${x+15} ${y+11}V${y-11}Q${x+20} ${y-7} ${x+15.5} ${y}" stroke="${col}" stroke-width="${sw-.4}"/></g>`}
+  /* lunch stands on the line, drawn as the mark chosen in the limits: in ink when logged, in pencil at the usual time */
+  {const x=X(lt),y=base;
+    s+=`<g class="cupmark" data-lunch="1" role="button" tabindex="0" aria-label="${w("lunch")} ${hm(lt)}"><rect x="${x-22}" y="${y-34}" width="44" height="44" fill="transparent"/><rect x="${x-22}" y="${y-30}" width="44" height="29" fill="var(--paper)"/>
+      <g transform="translate(${x.toFixed(1)} ${(y-14.5).toFixed(1)})">${lunchIcon(S.lunchIcon,logged?"var(--ink)":"var(--pencil)")}</g></g>`}
   /* cups under the line: coloured in when drunk, empty when planned */
   const cy=base+56;
   const xs=list.map(c=>X(c.t)),side=(x,d)=>Math.min(24,...xs.filter(o=>(o-x)*d>0).map(o=>Math.max(9,Math.abs(o-x)/2)));   /* a finger-sized target, shared fairly between two close cups */
@@ -557,24 +626,25 @@ function mugState(){
     :v<FEEL*1.6?"drowsy":cups&&held&&now>=S.until?"proud":cups&&held&&!plan(list,now).length?"set":"awake";
   return {mood,fill};
 }
-function mugFace(mood){
+function mugFace(mood,hat){ /* hat: only what sits on the rim (the nightcap, the spilled coffee), drawn for the mug's rim and moved to each cup's own */
   const L=(p,c="var(--ink)",sw=3)=>`<path class="mk" d="${smooth(p.map(q=>[q[0]+j(.4),q[1]+j(.4)]))}" stroke="${c}" stroke-width="${sw}"/>`;
   const ring=(x,y,r)=>{const p=[];for(let a=0;a<=7;a++)p.push([x+Math.cos(a*.9)*r+j(.3),y+Math.sin(a*.9)*r+j(.3)]);return `<path class="mk" d="${smooth(p)}" style="fill:var(--paper)" stroke="var(--ink)" stroke-width="3"/>`};
   const dot=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--ink)"/>`;
   const blush=L([[64,112],[71,110]],"var(--blush)",4)+L([[129,110],[136,112]],"var(--blush)",4),paper=d=>`<path d="${d}" fill="var(--paper)"/>`;
-  if(mood==="asleep")return L([[75,98],[89,99]])+L([[111,99],[125,98]])+L([[93,120],[107,120]])
+  if(hat)return mood==="asleep"
     /* a floppy nightcap: a band around the rim, a cone that falls to the right, a pompom at its tip */
-    +paper("M48 60Q52 8 122 -4Q172 0 178 44L162 24L150 30L152 60Q100 82 48 60Z")
+    ?paper("M48 60Q52 8 122 -4Q172 0 178 44L162 24L150 30L152 60Q100 82 48 60Z")
     +L([[50,44],[66,20],[94,2],[124,-5],[152,0],[170,18],[177,42]],"var(--ink)",4)+L([[150,44],[149,30],[154,20],[164,24],[174,42]],"var(--ink)",4)
     +L([[49,45],[72,56],[100,60],[128,56],[151,45]],"var(--ink)",4)+L([[48,58],[72,69],[100,73],[128,69],[152,58]],"var(--ink)",4)
     +L([[49,45],[48,58]],"var(--ink)",4)+L([[151,45],[152,58]],"var(--ink)",4)
     +L([[84,22],[80,48]],"var(--pencil)",2.6)+L([[116,12],[108,52]],"var(--pencil)",2.6)
-    +ring(177,51,8)+`<g class="zz"><text x="22" y="52" style="font-size:22px;font-weight:800">z</text><text x="36" y="32" style="font-size:16px;font-weight:800">z</text></g>`;
+    +ring(177,51,8)+`<g class="zz"><text x="22" y="52" style="font-size:22px;font-weight:800">z</text><text x="36" y="32" style="font-size:16px;font-weight:800">z</text></g>`
+    :mood==="jittery"?`<path d="M60 62q-3 12 2 14q5 -3 2 -14zM138 62q-3 16 2 18q5 -3 2 -18z" fill="var(--coffee)"/>`:"";
+  if(mood==="asleep")return L([[75,98],[89,99]])+L([[111,99],[125,98]])+L([[93,120],[107,120]]);
   if(mood==="drowsy")return L([[75,96],[82,101],[89,96]])+L([[111,96],[118,101],[125,96]])+L([[92,121],[100,119],[108,121]]);
   if(mood==="dip")return L([[75,95],[82,101],[89,97]])+L([[111,97],[118,101],[125,95]])+L([[88,122],[94,119],[100,122],[106,119],[112,122]])
     +`<path class="mk drop" d="M134 74q-5 8 0 11q5 -3 0 -11z" style="fill:var(--paper)" stroke="var(--ink)" stroke-width="3"/>`;
   if(mood==="jittery")return ring(82,98,11)+ring(118,98,11)+dot(82,98,2.2)+dot(118,98,2.2)+L([[84,120],[90,125],[96,119],[102,125],[108,119],[116,124]])
-    +`<path d="M60 62q-3 12 2 14q5 -3 2 -14zM138 62q-3 16 2 18q5 -3 2 -18z" fill="var(--coffee)"/>`
     +L([[26,84],[36,88]],"var(--crash)")+L([[24,104],[35,104]],"var(--crash)")+L([[186,58],[196,54]],"var(--crash)")+L([[190,138],[200,140]],"var(--crash)");
   if(mood==="set")return L([[75,100],[82,93],[89,100]])+L([[111,100],[118,93],[125,100]])+L([[86,117],[100,128],[114,117]])+blush+L([[168,36],[176,46],[192,22]]);
   if(mood==="proud")return L([[75,99],[82,94],[89,99]])+ring(118,98,8)+dot(118,99,3.6)+L([[110,84],[126,81]])+L([[86,120],[100,126],[116,115]])+blush
@@ -583,22 +653,35 @@ function mugFace(mood){
   if(mood==="wow")return ring(82,98,8)+ring(118,98,8)+dot(82,98,2.6)+dot(118,98,2.6)+ring(100,121,5.5);
   return `<g class="lids">${ring(82,98,9)+ring(118,98,9)}<g class="pupils">${dot(82,99,4)+dot(118,99,4)}</g></g>`+L([[84,117],[100,128],[116,117]])+blush;
 }
-function drawCup(was){ /* the mug you tap. "was" is how it looked just before a coffee, for the wake-up */
-  const st=mugState(),steam=x=>`<path class="mk" d="${smooth([[x,40],[x-6+j(1),31],[x+5+j(1),22],[x-3+j(1),13],[x+2,6]])}" stroke="var(--pencil)" stroke-width="2.6"/>`;
-  const wob=p=>smooth(p.map(q=>[q[0]+j(1),q[1]+j(1)])),top=[];for(let a=0;a<12;a++)top.push([100+Math.cos(a/12*6.283)*50+j(.8),58+Math.sin(a/12*6.283)*12+j(.8)]);top.push(top[0]);
-  $("cup").style.setProperty("--fill",st.fill);$("cup").style.setProperty("--was",was?was.fill:st.fill);
+function cupParts(kind,wob,ring){ /* each cup: what stands behind, its body, where the face (fy) and the rim are, where steam rises and the pour lands */
+  const ink=(d,fill="none")=>`<path class="mk" d="${d}" style="fill:${fill}" stroke="var(--ink)" stroke-width="4.4"/>`,PAPER="var(--paper)";
+  const pen=d=>`<path class="mk" d="${d}" stroke="var(--pencil)" stroke-width="2.6"/>`,str=p=>"M"+p.map(q=>(q[0]+j(.8)).toFixed(1)+" "+(q[1]+j(.8)).toFixed(1)).join("L");
+  const surf=(cy,rx,ry)=>`<ellipse class="surface" cx="100" cy="${cy}" rx="${rx}" ry="${ry}" fill="var(--coffee)"/>`;
+  if(kind==="espresso")return {fy:8,rim:[78,48],steam:[[90,62],[110,60]],pour:74,ground:false,back:`<g class="saucer">${ink(ring(100,155,76,9),PAPER)}</g>`,
+    body:ink(wob([[52,80],[54,104],[62,128],[80,144],[100,149],[120,144],[138,128],[146,104],[148,80]]),PAPER)+ink(wob([[147,92],[168,90],[172,108],[160,122],[142,124]]))+ink(ring(100,80,48,10),PAPER)+surf(82,40,6.5)};
+  if(kind==="takeaway")return {fy:4,rim:[50,46],steam:[[100,24]],pour:26,ground:true,
+    body:ink(str([[58,50],[68,160],[132,160],[142,50]]),PAPER)+pen(str([[61,84],[139,84]]))+pen(str([[65,134],[135,134]]))+ink(str([[50,50],[52,38],[148,38],[150,50]])+"Z",PAPER)+ink(wob([[62,38],[66,26],[134,26],[138,38]]),PAPER)};
+  if(kind==="bowl")return {fy:6,rim:[72,64],steam:[[88,52],[112,50]],pour:66,ground:true,
+    body:ink(str([[80,150],[78,158],[122,158],[120,150]]),PAPER)+ink(wob([[36,72],[38,96],[48,122],[70,142],[100,148],[130,142],[152,122],[162,96],[164,72]]),PAPER)+ink(ring(100,72,64,13),PAPER)+surf(74,55,9)};
+  if(kind==="glass"){const d=wob([[62,40],[64,100],[66,150],[76,158],[100,159],[124,158],[134,150],[136,100],[138,40]]);
+    return {fy:2,rim:[40,38],steam:[[90,26],[110,24]],pour:150,ground:true,
+      body:`<path d="${d}" fill="${PAPER}"/><path class="level" d="M64 62L66 150Q68 158 76 158H124Q132 158 134 150L136 62Z" fill="var(--latte)"/>`+ink(d)+ink(wob([[138,70],[160,70],[165,98],[154,124],[136,126]]))+ink(ring(100,40,38,8))}}
+  return {fy:0,rim:[58,50],steam:[[88,40],[110,40]],pour:52,ground:true,
+    body:ink(wob([[50,58],[50,100],[54,138],[72,154],[100,158],[128,154],[146,138],[150,100],[150,58]]),PAPER)+ink(wob([[150,78],[176,78],[182,104],[168,124],[148,126]]))+ink(ring(100,58,50,12),PAPER)+surf(60,42,8)};
+}
+function drawCup(was){ /* the cup you tap. "was" is how it looked just before a coffee, for the wake-up */
+  const st=mugState(),steam=q=>`<path class="mk" d="${smooth([[q[0],q[1]],[q[0]-6+j(1),q[1]-9],[q[0]+5+j(1),q[1]-18],[q[0]-3+j(1),q[1]-27],[q[0]+2,q[1]-34]])}" stroke="var(--pencil)" stroke-width="2.6"/>`;
+  const wob=p=>smooth(p.map(q=>[q[0]+j(1),q[1]+j(1)])),ring=(cx,cy,rx,ry)=>{const t=[];for(let a=0;a<12;a++)t.push([cx+Math.cos(a/12*6.283)*rx+j(.8),cy+Math.sin(a/12*6.283)*ry+j(.8)]);t.push(t[0]);return smooth(t)};
+  const c=cupParts(S.cup,wob,ring),face=m=>`<g transform="translate(0 ${c.fy})">${mugFace(m)}</g><g transform="translate(100 ${c.rim[0]}) scale(${(c.rim[1]/50).toFixed(2)}) translate(-100 -58)">${mugFace(m,true)}</g>`;
+  $("cup").dataset.cup=S.cup;$("cup").style.setProperty("--fill",st.fill);$("cup").style.setProperty("--was",was?was.fill:st.fill);
   $("cup").innerHTML=`<svg viewBox="4 -8 202 180" aria-hidden="true">
-    <path class="mk stream" d="M100 -60V52" stroke="var(--coffee)" stroke-width="9"/>
+    <path class="mk stream" d="M100 -60V${c.pour}" stroke="var(--coffee)" stroke-width="9"/>
+    ${c.ground?`<path class="mk" d="${stroke(36,167,164,168,1)}" stroke="var(--ink)" stroke-width="3.2"/>`:""}${c.back||""}
     <g class="mug ${st.mood}">
-      ${["awake","set","proud","weekend"].includes(st.mood)&&today()?`<g class="steam">${steam(88)+steam(110)}</g>`:""}
-      <path d="M50 58L54 140Q100 166 146 140L150 58Z" fill="var(--paper)"/>
-      <path class="mk" d="${wob([[50,58],[50,100],[54,138],[72,154],[100,158],[128,154],[146,138],[150,100],[150,58]])}" stroke="var(--ink)" stroke-width="4.4"/>
-      <path class="mk" d="${wob([[150,78],[176,78],[182,104],[168,124],[148,126]])}" stroke="var(--ink)" stroke-width="4.4"/>
-      <path class="mk" d="${smooth(top)}" style="fill:var(--paper)" stroke="var(--ink)" stroke-width="4.4"/>
-      <ellipse class="surface" cx="100" cy="60" rx="42" ry="8" fill="var(--coffee)"/>
-      <g class="f0">${mugFace(was?was.mood:"asleep")}</g><g class="f1">${mugFace("wow")}</g><g class="f2">${mugFace(st.mood)}</g>
+      ${["awake","set","proud","weekend"].includes(st.mood)&&today()?`<g class="steam">${c.steam.map(steam).join("")}</g>`:""}
+      ${c.body}
+      <g class="f0">${face(was?was.mood:"asleep")}</g><g class="f1">${face("wow")}</g><g class="f2">${face(st.mood)}</g>
     </g>
-    <path class="mk" d="${stroke(36,167,164,168,1)}" stroke="var(--ink)" stroke-width="3.2"/>
   </svg><span>${w(resting()?"tapWeekend":today()?"tap":"tapPast")}</span>`;
 }
 
@@ -654,11 +737,14 @@ $("graph").addEventListener("keydown",ev=>{const d=ev.target.closest(".cupmark")
 
 $("openLimits").addEventListener("click",()=>{
   $("limitTitle").textContent=w("limits");$("limitCupsLabel").textContent=w("cupsDay");$("limitLastLabel").textContent=w("lastAt");$("limitLunchLabel").textContent=w("lunchAt");$("limitUntilLabel").textContent=w("until");$("limitUntil").value=hm(S.until);$("limitLunch").value=hm(S.lunch);$("langLabel").textContent=w("lang");
+  $("iconLabel").textContent=w("iconPick");seed=S.seed;$("cupLabel").textContent=w("cupPick");
+  $("cupPick").innerHTML=CUPS.map(k=>`<label><input type="radio" name="cup" value="${k}" aria-label="${w("c_"+k)}"${k===S.cup?" checked":""}><span><svg viewBox="-23 -31 46 37" aria-hidden="true">${cupShape(0,0,1.5,"var(--coffee)","var(--ink)",2.2,true,k)}</svg></span></label>`).join("");
+  $("iconPick").innerHTML=LUNCH.map(k=>`<label><input type="radio" name="lunchIcon" value="${k}" aria-label="${w("i_"+k)}"${k===S.lunchIcon?" checked":""}><span><svg viewBox="-23 -21 46 37" aria-hidden="true">${lunchIcon(k)}</svg></span></label>`).join("");
   $("wkLabel").textContent=w("wk");$("wkOnText").textContent=w("wkOn");$("wkOffText").textContent=w("wkOff");$(S.weekends?"wkOn":"wkOff").checked=true;
   $("exportBtn").textContent=w("exportB");$("limitSave").textContent=w("save");$("exportNote").textContent="";
   $("limitCups").value=S.limit;$("limitLast").value=hm(S.last);$(S.lang==="fr"?"langFr":"langEn").checked=true;$("limitSheet").showModal();
 });
-$("limitForm").addEventListener("submit",()=>{S.limit=Math.max(1,+$("limitCups").value||5);S.last=toMin($("limitLast").value);S.lunch=toMin($("limitLunch").value);S.until=toMin($("limitUntil").value);S.weekends=$("wkOn").checked;if(skipped(S.day))S.day=6;S.lang=document.querySelector("input[name=lang]:checked").value;S.fresh=null;draw()});
+$("limitForm").addEventListener("submit",()=>{S.limit=Math.max(1,+$("limitCups").value||5);S.last=toMin($("limitLast").value);S.lunch=toMin($("limitLunch").value);S.until=toMin($("limitUntil").value);S.weekends=$("wkOn").checked;S.lunchIcon=document.querySelector("input[name=lunchIcon]:checked").value;S.cup=document.querySelector("input[name=cup]:checked").value;if(skipped(S.day))S.day=6;S.lang=document.querySelector("input[name=lang]:checked").value;S.fresh=null;draw()});
 $("exportBtn").addEventListener("click",async()=>{
   const out=JSON.stringify({limit:S.limit,lastCoffee:hm(S.last),usualLunch:hm(S.lunch),keepGoingUntil:hm(S.until),lunches:Object.fromEntries(S.keys.map((k,i)=>[k,S.lunchLog[i]]).filter(x=>x[1]!=null).map(x=>[x[0],hm(x[1])])),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({time:hm(c.t),drink:c.k}))]))},null,1);
   try{await navigator.clipboard.writeText(out);$("exportNote").textContent=w("copied")}catch(x){$("exportNote").textContent=w("noCopy")}
