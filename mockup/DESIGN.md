@@ -1,43 +1,28 @@
 ---
-version: beta
+version: gamma
 name: CoffeeTime
-description: A coffee counter built around one graph of the day that shows the predicted crash.
+description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows the crash you get if you stop.
 colors:
-  sky: "#cfe1ec"
-  sky-night: "#13212c"
-  ink: "#1a1310"
-  ink-night: "#f3f6f8"
-  coffee: "#4a2a1a"
-  coffee-night: "#c98b5c"
-  crash: "#d7281c"
-  crash-night: "#ff5a47"
+  paper: "#fcfcfa"
+  ink: "#1c1c1e"
+  coffee: "#8a5530"
+  crash: "#e2372b"
+  pencil: "#6f6f76"
 typography:
-  forecast:
-    fontFamily: Archivo
-    fontStretch: 62%
-    fontWeight: 800
-    fontSize: clamp(54px, 17.5vw, 132px)
-    lineHeight: 0.88
-  text:
-    fontFamily: Archivo
-    fontWeight: 400
-    fontSize: 17px
-    lineHeight: 1.4
+  all:
+    fontFamily: Shantell Sans
+    fontWeight: 500 to 800
 ---
 ## Overview
-One sentence says when the crash comes. The graph under it shows why. The buttons to log a coffee sit under the graph. Everything is left aligned.
+A sheet of paper and three markers. The sentence says when to drink next, the doodle of the day shows why, and the big cup is how you log a coffee.
 ## Colors
-Flat fields only. Red means the crash and nothing else. Brown is the lift from coffee already drunk.
-## Typography
-Archivo only, embedded in the page: extra condensed and heavy for the forecast sentence, normal width for the rest. Sentence case.
-## Graph
-- The day runs from 05:00 to 01:00.
-- Solid is what happened, hatched is what is predicted, a dotted line is a coffee you could still drink.
-- The dashed line is half of the day's peak. The crash is where the curve falls under it.
-- The baseline is heavy until the last coffee time.
-- Each coffee is a dot on the baseline. A double is a bigger dot, a decaf is a hollow one.
+Black marker for lines and words, brown marker for coffee drunk, red marker for the crash only, pencil for hours and small notes.
+## Drawing
+Every line is generated with a small seeded wobble, so it looks drawn by hand and stays still between redraws. Areas are coloured in with one zigzag stroke.
+## Next coffee plan
+The cups left (cups a day minus cups drunk) are spread evenly between the last coffee and the last coffee time, and the next one is never later than 40 minutes before the predicted crash.
 ## Forecast model (placeholder, to tune)
-Each cup rises over about 50 minutes and fades by half every 5 hours. Coffee 80, double 160, decaf 4. A dip that starts after 19:00 counts as the evening, not as a crash.
+Each cup rises over about 50 minutes and fades by half every 5 hours. Coffee 80, double 160, decaf 4. The crash is when the curve falls under half of the day's peak. A dip that starts after 19:00 counts as the evening.
 ## Do's and Don'ts
-- Do let the layout explain. No secondary labels or descriptions.
+- Do let the drawing explain. No secondary labels or descriptions.
 - Don't add cards, badges, gradients, glows, emoji, stat rows or invented numbers.
