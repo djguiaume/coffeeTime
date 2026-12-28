@@ -6,6 +6,7 @@ Open it: https://djguiaume.github.io/coffeeTime/
 
 - Tap the cup when you drink a coffee.
 - Set your usual lunch time in the settings, or tap "I'm having lunch" when it differs. The small drawing on the line is your lunch, and you can pick it in the settings.
+- Pick your cup in the settings too: mug, espresso cup, takeaway cup, breakfast bowl or latte glass. Each one moves in its own way.
 - "Cups a day" is a maximum. The app plans only the coffees you need to keep going until the time you set, with one after lunch, and never after your last coffee time (in the settings).
 - Do not want it on Saturday and Sunday? Choose "Skip" in the settings.
 - Everything is one page, `index.html`. Your coffees stay in your browser. There is no account and no server.

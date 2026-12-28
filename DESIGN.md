@@ -1,5 +1,5 @@
 ---
-version: 0.8.0
+version: 0.9.0
 name: CoffeeTime
 description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows when the coffee wears off if you stop.
 colors:
@@ -62,6 +62,9 @@ The big cup is a mug with a face. It shows how you are doing right now and goes 
 - The awake mug's pupils follow the finger or the mouse.
 - The mood and the coffee level use the higher of the caffeine now and in 45 minutes, so a cup you just drank counts at once.
 - Tapping it logs a coffee: coffee pours in, the face goes from how it was to surprised to awake, with a small hop.
+- Five cups to choose from in the settings ("Cup", saved as `cup`): mug (the first choice), espresso cup on a saucer, takeaway cup, breakfast bowl, latte glass. All share the same faces and moods: the face is shifted down per cup and the nightcap is scaled to each rim. The small cups under the line match the chosen one.
+- Each cup has a personality, shown only while it is awake and when a coffee is poured: the mug is steady and hops once; the espresso cup buzzes and rattles on its saucer; the takeaway cup paces and dashes off and back; the bowl rocks slowly and rolls; the latte glass stands tall, then stretches with a shimmy.
+- The takeaway cup has a lid, so it shows no coffee level. The latte glass shows its level through the side.
 ## Weekends
 The settings have "Saturday and Sunday": Track or Skip. Track is the default. With Skip, those days leave the week row, do not count towards the usual first coffee time, and on them the app rests: no plan, no tap, the mug says "Back on Monday". Coffees already saved on those days are kept.
 ## Do's and Don'ts
