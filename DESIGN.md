@@ -1,5 +1,5 @@
 ---
-version: 0.1.0
+version: 0.1.1
 name: CoffeeTime
 description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows the crash you get if you stop.
 colors:
@@ -21,8 +21,13 @@ Black marker for lines and words, brown marker for coffee drunk, red marker for 
 Every line is generated with a small seeded wobble, so it looks drawn by hand and stays still between redraws. Areas are coloured in with one zigzag stroke.
 ## Next coffee plan
 The cups left (cups a day minus cups drunk) are spread evenly between the last coffee and the last coffee time, and the next one is never later than 40 minutes before the predicted crash.
-## Forecast model (placeholder, to tune)
-Each cup rises over about 50 minutes and fades by half every 5 hours. Coffee 80, double 160, decaf 4. The crash is when the curve falls under half of the day's peak. A dip that starts after 19:00 counts as the evening.
+## Forecast model
+The curve is the caffeine left in the body, in mg. Sources are in the README.
+- A coffee is 65 mg, a double 130 mg, a decaf 3 mg.
+- Each cup peaks about 45 minutes after drinking and halves every 5 hours.
+- The crash is when the total falls under 32 mg, the smallest dose shown to improve alertness. The pencil line marks it.
+- The day's total turns red above 400 mg.
+- A dip that starts after 19:00 counts as the evening, not as a crash. This cutoff is our own choice, not from a study.
 ## Do's and Don'ts
 - Do let the drawing explain. No secondary labels or descriptions.
 - Don't add cards, badges, gradients, glows, emoji, stat rows or invented numbers.
