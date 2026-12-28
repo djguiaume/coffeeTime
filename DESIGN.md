@@ -1,5 +1,5 @@
 ---
-version: 0.4.0
+version: 0.5.0
 name: CoffeeTime
 description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows when the coffee wears off if you stop.
 colors:
@@ -24,7 +24,12 @@ Every line is generated with a small seeded wobble, so it looks drawn by hand an
 - The sentence stays on one line. It shrinks to fit, and wraps only when it would go under 28 px.
 - From 1000 px wide, the drawing is on the left and the cup beside it.
 ## Next coffee plan
-The cups left (cups a day minus cups drunk) are spread evenly between the last coffee and the last coffee time, and the next one is never later than 40 minutes before the coffee wears off.
+"Cups a day" is a maximum. The plan gives only the coffees needed:
+- One goes 15 minutes after lunch, so that it peaks as the after-lunch dip starts, unless a coffee was drunk around lunch.
+- Each other one comes 45 minutes before the caffeine would fall under 32 mg, as long as that is before the "Keep me going until" time (18:00 at first).
+- A planned cup that falls within 90 minutes before the lunch one replaces it.
+- Never more than the maximum, never after the last coffee time. When nothing more is needed, the app says so.
+
 ## Forecast model
 The curve is the caffeine left in the body, in mg. Sources are in the README.
 - A coffee is 65 mg, a double 130 mg, a decaf 3 mg.
@@ -34,7 +39,7 @@ The curve is the caffeine left in the body, in mg. Sources are in the README.
 - A dip that starts after 19:00 counts as the evening and is not drawn. This cutoff is our own choice, not from a study.
 ## Lunch
 - A usual lunch time is set in "my limits" (12:30 at first). "I'm having lunch" logs today's real time. Tapping the plate changes it or goes back to the usual time.
-- The plate sits on the line: pencil at the usual time, ink when logged.
+- A plate with a fork and a knife sits on the line: pencil at the usual time, ink when logged.
 - The after-lunch dip is coloured in red under the line from 1 to 3 hours after lunch, with its own note and arrow. It is the only red on the drawing. It reaches at least the pencil line, so it shows before the first coffee.
 - One planned coffee moves to 15 minutes after lunch when it is within 75 minutes of that time.
 ## The mug
