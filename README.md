@@ -6,7 +6,7 @@ Open it: https://djguiaume.github.io/coffeeTime/
 
 - Tap the cup when you drink a coffee.
 - Set your usual lunch time in "my limits", or tap "I'm having lunch" when it differs. The plate on the line is your lunch.
-- The next coffee time comes from your cups a day and your last coffee time ("my limits").
+- "Cups a day" is a maximum. The app plans only the coffees you need to keep going until the time you set, with one after lunch, and never after your last coffee time ("my limits").
 - Do not want it on Saturday and Sunday? Choose "Skip" in "my limits".
 - Everything is one page, `index.html`. Your coffees stay in your browser. There is no account and no server.
 - English and French.
@@ -34,6 +34,7 @@ What the studies do not say:
 
 - There is no study that predicts a "crash" time. The same 2024 review found no evidence that morning coffee causes an afternoon crash. So the app does not call it a crash: it says "coffee wears off", in pencil, for the moment the caffeine no longer covers you.
 - A mid-afternoon dip in alertness happens anyway, even without lunch ([Monk 2005](https://pubmed.ncbi.nlm.nih.gov/15892914/)). Coffee can mask it, not remove it. The same drop showed up whether people ate lunch or not (Smith 2024), so the red zone is tied to lunch time only as a practical marker.
+- Placing each other coffee 45 minutes before the caffeine falls under 32 mg is also our own rule, from the same 45 minute peak.
 - Placing one planned coffee 15 minutes after lunch, so that it peaks as the zone starts, is our own rule built from the 45 minute peak. No study tested that timing.
 - People differ a lot. Smoking shortens the half-life, the pill and pregnancy lengthen it.
 - For sleep, 400 mg taken even 6 hours before bed cut sleep by about an hour ([Drake et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807)), and 100 mg close to bedtime can affect sleep (EFSA). A last coffee at 15:00 fits that.
