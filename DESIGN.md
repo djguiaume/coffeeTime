@@ -1,5 +1,5 @@
 ---
-version: 0.7.0
+version: 0.8.0
 name: CoffeeTime
 description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows when the coffee wears off if you stop.
 colors:
@@ -43,8 +43,8 @@ The curve is the caffeine left in the body, in mg. Sources are in the README.
 - The day's total turns red above 400 mg.
 - A dip that starts after 19:00 counts as the evening and is not drawn. This cutoff is our own choice, not from a study.
 ## Lunch
-- A usual lunch time is set in the settings (12:30 at first). "I'm having lunch" logs today's real time. Tapping the plate changes it or goes back to the usual time.
-- A plate with a fork and a knife sits on the line: pencil at the usual time, ink when logged.
+- A usual lunch time is set in the settings (12:30 at first). "I'm having lunch" logs today's real time. Tapping the drawing changes it or goes back to the usual time.
+- A lunch drawing stands on the line: pencil at the usual time, ink when logged. Seven to choose from in the settings ("Lunch drawing"): bowl with a spoon (the first choice), noodles, cooking pot, sandwich wedge, stacked sandwich, baguette, fork and knife. Saved as `lunchIcon`. Small drawings use straight edges, because the wobbly smoothing turns them into blobs.
 - The after-lunch dip is coloured in red under the line from 1 to 3 hours after lunch, with its own note and arrow. It is the only red on the drawing. It reaches at least the pencil line, so it shows before the first coffee.
 - One planned coffee moves to 15 minutes after lunch when it is within 75 minutes of that time.
 ## The mug
