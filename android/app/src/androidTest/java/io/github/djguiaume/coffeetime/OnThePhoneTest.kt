@@ -76,8 +76,9 @@ class OnThePhoneTest {
         val today = Store.dayOf(LocalDateTime.now()).toString()
         store.json = JSONObject(store.json).put("days", JSONObject("""{"$today":[{"t":480,"k":"coffee"}]}""")).toString()
         tools.runOnMainSync { Outside.page!!.invoke(); Outside.refresh(app) }
-        see(By.textContains("Next coffee at 12:45"))
+        /* the question covers the page as soon as it comes, so answer it before reading the page */
         if (android.os.Build.VERSION.SDK_INT >= 33) { see(By.text("Allow")); picture("allow-reminders"); see(By.text("Allow")).click() }
+        see(By.textContains("Next coffee at 12:45"))
         picture("page-next-coffee")
 
         /* the settings open, Back closes them and stays in the app */

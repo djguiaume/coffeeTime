@@ -2,7 +2,8 @@
 # Installs the app on a running, rooted emulator and plays one coffee break on it (OnThePhoneTest). Pictures go to build/shots.
 set -eu
 cd "$(dirname "$0")/.."
-adb root; sleep 3; adb wait-for-device
+for try in 1 2 3 4 5; do adb wait-for-device; adb root && break; sleep 5; done   # just after starting, the phone may still hang up
+sleep 3; adb wait-for-device
 until adb shell service check package | grep -q ": found"; do sleep 2; done
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
