@@ -257,6 +257,12 @@ dialog form{display:grid;gap:2px}
         <label><input type="radio" name="wk" id="wkOff" value="0"><span id="wkOffText"></span></label>
       </div>
     </div>
+    <div class="row" id="remindRow" hidden><span id="remindLabel"></span>
+      <div class="pick" role="radiogroup" aria-labelledby="remindLabel">
+        <label><input type="radio" name="remind" id="remindOn" value="1"><span id="remindOnText"></span></label>
+        <label><input type="radio" name="remind" id="remindOff" value="0"><span id="remindOffText"></span></label>
+      </div>
+    </div>
     <div class="row"><span id="langLabel"></span>
       <div class="pick" role="radiogroup" aria-labelledby="langLabel">
         <label><input type="radio" name="lang" id="langEn" value="en"><span>English</span></label>
@@ -289,6 +295,7 @@ en:{limits:"settings",
   coffee:"Coffee",doubleK:"Double",decaf:"Decaf",
   of:"{n} of {m} today",mg:", about {g} mg",mgOver:", about {g} mg, more than the 400 a day called safe",why:"what the forecast is based on",lunchNow:"I'm having lunch",lunch:"Lunch",lunchAt:"Usual lunch at",dipZone:"after-lunch dip",dipShort:"dip",usual:"Back to usual time",ofPast:"{n} of {m} that day",over:"{n} of {m}, over your limit",
   now:"now",crashAt:"coffee wears off",plan:"with the plan",last:"last one",today:"today",
+  remind:"Coffee reminders",remindOn:"On",remindOff:"Off",
   add:"Add a coffee",edit:"Change this coffee",time:"Time",drink:"Drink",remove:"Remove",save:"Save",
   cupsDay:"Cups a day, at most",until:"Keep me going until",hEnough:"No more coffee needed today",lastAt:"Last coffee at",lang:"Language",exportB:"Copy my data",copied:"Copied. Paste it anywhere to keep it.",noCopy:"Copying is blocked here.",
   graphLabel:"Drawing of today's coffees, the next ones planned and when the coffee wears off"},
@@ -306,6 +313,7 @@ fr:{limits:"réglages",
   coffee:"Café",doubleK:"Double",decaf:"Déca",
   of:"{n} sur {m} aujourd'hui",mg:", environ {g} mg",mgOver:", environ {g} mg, plus que les 400 par jour jugés sûrs",why:"sur quoi repose la prévision",lunchNow:"je déjeune",lunch:"Déjeuner",lunchAt:"Déjeuner habituel à",dipZone:"creux d'après déjeuner",dipShort:"creux",usual:"Revenir à l'heure habituelle",ofPast:"{n} sur {m} ce jour-là",over:"{n} sur {m}, limite dépassée",
   now:"maintenant",crashAt:"plus d'effet",plan:"avec le plan",last:"le dernier",today:"auj.",
+  remind:"Rappels café",remindOn:"Oui",remindOff:"Non",
   add:"Ajouter un café",edit:"Modifier ce café",time:"Heure",drink:"Boisson",remove:"Supprimer",save:"Enregistrer",
   cupsDay:"Tasses par jour, au plus",until:"Tenir jusqu'à",hEnough:"Plus besoin de café aujourd'hui",lastAt:"Dernier café à",lang:"Langue",exportB:"Copier mes données",copied:"Copié. Collez-le où vous voulez pour le garder.",noCopy:"La copie est bloquée ici.",
   graphLabel:"Dessin des cafés du jour, des prochains prévus et du moment où le café ne fait plus effet"}
@@ -313,6 +321,7 @@ fr:{limits:"réglages",
 const w=(k,v={})=>WORDS[S.lang][k].replace(/\{(\w)\}/g,(_,x)=>v[x]);
 
 /* ---------- state: kept in this browser only ---------- */
+const APP=window.CoffeeApp;   /* only inside the Android app, which keeps the coffees itself so that its widget can use them too */
 const DAY0=300, DAYEND=1500, REDSTOP=1290;   /* a day starts at 05:00; the drawing runs to 01:00 */
 const DOSE={coffee:65,double:130,decaf:3};   /* mg of caffeine: a capsule espresso or lungo is about 65 mg (Desbrow 2019) */
 const FEEL=32;                               /* mg: the smallest dose shown to improve alertness (Lieberman 1987) */
@@ -324,10 +333,11 @@ const pad=n=>String(n).padStart(2,"0");
 const clockNow=()=>{const d=new Date(),t=d.getHours()*60+d.getMinutes();return t<DAY0?t+1440:t};
 const dayDate=back=>{const d=new Date(Date.now()-DAY0*60000);d.setDate(d.getDate()-back);return d};
 const dayKey=back=>{const d=dayDate(back);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(x){}
+let store={},kept=null;   /* kept: the coffees as last read from or written to the Android app */
+try{store=JSON.parse(APP?kept=APP.load():localStorage.getItem(KEY))||{}}catch(x){}
 const CUPS=["mug","espresso","takeaway","bowl","glass"];   /* the cup characters you can choose from */
 const LUNCH=["bowl","noodles","pot","wedge","stack","baguette","cutlery"];
-const S={lang:store.lang||((navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en"),limit:store.limit||5,last:store.last||900,lunch:store.lunch||750,lunchLog:[],weekends:store.weekends!==false,until:store.until||1080,lunchIcon:LUNCH.includes(store.lunchIcon)?store.lunchIcon:"bowl",cup:CUPS.includes(store.cup)?store.cup:"mug",now:clockNow(),day:6,undo:null,fresh:null,seed:7,keys:[],days:[]};
+const S={lang:store.lang||((navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en"),limit:store.limit||5,last:store.last||900,lunch:store.lunch||750,lunchLog:[],weekends:store.weekends!==false,until:store.until||1080,remind:store.reminders!==false,lunchIcon:LUNCH.includes(store.lunchIcon)?store.lunchIcon:"bowl",cup:CUPS.includes(store.cup)?store.cup:"mug",now:clockNow(),day:6,undo:null,fresh:null,seed:7,keys:[],days:[]};
 function loadDays(){ /* the last seven days, today last */
   S.keys=[6,5,4,3,2,1,0].map(dayKey);
   S.days=S.keys.map(k=>((store.days||{})[k]||[]).filter(c=>DOSE[c.k]&&c.t>=0).map(c=>e(+c.t,c.k)));
@@ -335,9 +345,15 @@ function loadDays(){ /* the last seven days, today last */
 }
 function save(){
   store={lang:S.lang,limit:S.limit,last:S.last,lunch:S.lunch,weekends:S.weekends,until:S.until,lunchIcon:S.lunchIcon,cup:S.cup,lunchLog:Object.fromEntries(S.keys.map((k,i)=>[k,S.lunchLog[i]]).filter(x=>x[1]!=null)),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({t:c.t,k:c.k}))]))};
+  if(APP){store.reminders=S.remind;const s=JSON.stringify(store);if(s!==kept)APP.save(kept=s);return}
   try{localStorage.setItem(KEY,JSON.stringify(store))}catch(x){}
 }
 loadDays();
+if(APP)window.coffeeSync=()=>{ /* the widget or a reminder changed something */
+  const s=APP.load();if(s===kept)return;
+  try{store=JSON.parse(kept=s)||{}}catch(x){return}
+  S.remind=store.reminders!==false;S.now=clockNow();S.undo=null;loadDays();draw();
+};
 const hm=t=>{t=((Math.round(t)%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
 const toMin=s=>{const[a,b]=s.split(":").map(Number);let t=a*60+b;return t<DAY0?t+1440:t};
 const dur=m=>{m=Math.round(m);return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")};
@@ -741,12 +757,14 @@ $("openLimits").addEventListener("click",()=>{
   $("cupPick").innerHTML=CUPS.map(k=>`<label><input type="radio" name="cup" value="${k}" aria-label="${w("c_"+k)}"${k===S.cup?" checked":""}><span><svg viewBox="-23 -31 46 37" aria-hidden="true">${cupShape(0,0,1.5,"var(--coffee)","var(--ink)",2.2,true,k)}</svg></span></label>`).join("");
   $("iconPick").innerHTML=LUNCH.map(k=>`<label><input type="radio" name="lunchIcon" value="${k}" aria-label="${w("i_"+k)}"${k===S.lunchIcon?" checked":""}><span><svg viewBox="-23 -21 46 37" aria-hidden="true">${lunchIcon(k)}</svg></span></label>`).join("");
   $("wkLabel").textContent=w("wk");$("wkOnText").textContent=w("wkOn");$("wkOffText").textContent=w("wkOff");$(S.weekends?"wkOn":"wkOff").checked=true;
+  $("remindRow").hidden=!APP;$("remindLabel").textContent=w("remind");$("remindOnText").textContent=w("remindOn");$("remindOffText").textContent=w("remindOff");$(S.remind?"remindOn":"remindOff").checked=true;
   $("exportBtn").textContent=w("exportB");$("limitSave").textContent=w("save");$("exportNote").textContent="";
   $("limitCups").value=S.limit;$("limitLast").value=hm(S.last);$(S.lang==="fr"?"langFr":"langEn").checked=true;$("limitSheet").showModal();
 });
-$("limitForm").addEventListener("submit",()=>{S.limit=Math.max(1,+$("limitCups").value||5);S.last=toMin($("limitLast").value);S.lunch=toMin($("limitLunch").value);S.until=toMin($("limitUntil").value);S.weekends=$("wkOn").checked;S.lunchIcon=document.querySelector("input[name=lunchIcon]:checked").value;S.cup=document.querySelector("input[name=cup]:checked").value;if(skipped(S.day))S.day=6;S.lang=document.querySelector("input[name=lang]:checked").value;S.fresh=null;draw()});
+$("limitForm").addEventListener("submit",()=>{S.limit=Math.max(1,+$("limitCups").value||5);S.last=toMin($("limitLast").value);S.lunch=toMin($("limitLunch").value);S.until=toMin($("limitUntil").value);S.weekends=$("wkOn").checked;S.remind=$("remindOn").checked;S.lunchIcon=document.querySelector("input[name=lunchIcon]:checked").value;S.cup=document.querySelector("input[name=cup]:checked").value;if(skipped(S.day))S.day=6;S.lang=document.querySelector("input[name=lang]:checked").value;S.fresh=null;draw()});
 $("exportBtn").addEventListener("click",async()=>{
   const out=JSON.stringify({limit:S.limit,lastCoffee:hm(S.last),usualLunch:hm(S.lunch),keepGoingUntil:hm(S.until),lunches:Object.fromEntries(S.keys.map((k,i)=>[k,S.lunchLog[i]]).filter(x=>x[1]!=null).map(x=>[x[0],hm(x[1])])),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({time:hm(c.t),drink:c.k}))]))},null,1);
+  if(APP){APP.copy(out);$("exportNote").textContent=w("copied");return}
   try{await navigator.clipboard.writeText(out);$("exportNote").textContent=w("copied")}catch(x){$("exportNote").textContent=w("noCopy")}
 });
 
@@ -756,7 +774,7 @@ function tick(){
   if(dayKey(0)!==S.keys[6]){loadDays();S.day=6;S.undo=null}
   if(n!==S.now){S.now=n;if(n-((S.days[6].find(c=>c.id===S.undo)||{}).t||0)>10)S.undo=null;S.fresh=null;draw()}
 }
-setInterval(tick,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+setInterval(tick,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(APP)coffeeSync();tick()}});
 let lastW=0;new ResizeObserver(()=>{const x=$("graph").clientWidth;if(x!==lastW){lastW=x;draw()}}).observe($("graph"));
 let lastH=innerHeight;addEventListener("resize",()=>{if(innerHeight!==lastH){lastH=innerHeight;draw()}});
 document.fonts&&document.fonts.ready.then(draw);

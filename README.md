@@ -16,6 +16,8 @@ Open it: https://djguiaume.github.io/coffeeTime/
 
 Edit `src/index.html`, then run `python3 build.py`. It puts the font inside the page and writes `index.html`.
 
+There is also an Android test app with a home screen widget and reminders, built from the same page. See `android/README.md`.
+
 The look and the forecast rules are described in `DESIGN.md`.
 
 ## What the forecast is based on
