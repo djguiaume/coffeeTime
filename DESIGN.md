@@ -1,5 +1,5 @@
 ---
-version: 0.6.0
+version: 0.7.0
 name: CoffeeTime
 description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows when the coffee wears off if you stop.
 colors:
@@ -20,9 +20,14 @@ Black marker for lines and words, brown marker for coffee drunk, red marker for 
 ## Drawing
 Every line is generated with a small seeded wobble, so it looks drawn by hand and stays still between redraws. Areas are coloured in with one zigzag stroke.
 ## Layout
-- The page scrolls only when the screen is too short. The drawing takes the height the rest leaves free (230 px at least).
-- The sentence stays on one line. It shrinks to fit, and wraps only when it would go under 28 px.
-- From 1000 px wide, the drawing is on the left and the cup beside it.
+One drawing style, and the page arranges itself for the screen. There is no separate phone version.
+- Phone: one column. The sentence, the drawing, the mug near the thumb, the week at the bottom. Forms slide up from the bottom edge. "What the forecast is based on" is in the settings.
+- Phone held sideways, or a foldable opened: the drawing on the left, the mug beside it.
+- Computer, from 1000 px wide: the drawing on the left, the mug beside it, forms in the middle of the screen, the forecast link under the week.
+- The drawing takes the height the rest leaves free (190 px at least), so the page scrolls only when the screen is too short.
+- The sentence stays on one line. It shrinks to fit, and wraps only when it would go under 25 px.
+- Buttons are at least 48 px high. Opening a form selects no field, so the keyboard does not jump up.
+- Words on the drawing never sit on each other. Each note tries the places around what it points at and takes the best free one. When there is no room it uses a short form ("dip", or only the time), and "with the plan" is left out.
 ## Next coffee plan
 "Cups a day" is a maximum. The plan gives only the coffees needed:
 - One goes 15 minutes after lunch, so that it peaks as the after-lunch dip starts, unless a coffee was drunk around lunch.
@@ -38,7 +43,7 @@ The curve is the caffeine left in the body, in mg. Sources are in the README.
 - The day's total turns red above 400 mg.
 - A dip that starts after 19:00 counts as the evening and is not drawn. This cutoff is our own choice, not from a study.
 ## Lunch
-- A usual lunch time is set in "my limits" (12:30 at first). "I'm having lunch" logs today's real time. Tapping the plate changes it or goes back to the usual time.
+- A usual lunch time is set in the settings (12:30 at first). "I'm having lunch" logs today's real time. Tapping the plate changes it or goes back to the usual time.
 - A plate with a fork and a knife sits on the line: pencil at the usual time, ink when logged.
 - The after-lunch dip is coloured in red under the line from 1 to 3 hours after lunch, with its own note and arrow. It is the only red on the drawing. It reaches at least the pencil line, so it shows before the first coffee.
 - One planned coffee moves to 15 minutes after lunch when it is within 75 minutes of that time.
@@ -58,7 +63,7 @@ The big cup is a mug with a face. It shows how you are doing right now and goes 
 - The mood and the coffee level use the higher of the caffeine now and in 45 minutes, so a cup you just drank counts at once.
 - Tapping it logs a coffee: coffee pours in, the face goes from how it was to surprised to awake, with a small hop.
 ## Weekends
-"my limits" has "Saturday and Sunday": Track or Skip. Track is the default. With Skip, those days leave the week row, do not count towards the usual first coffee time, and on them the app rests: no plan, no tap, the mug says "Back on Monday". Coffees already saved on those days are kept.
+The settings have "Saturday and Sunday": Track or Skip. Track is the default. With Skip, those days leave the week row, do not count towards the usual first coffee time, and on them the app rests: no plan, no tap, the mug says "Back on Monday". Coffees already saved on those days are kept.
 ## Do's and Don'ts
 - Do let the drawing explain. No secondary labels or descriptions.
 - Don't add cards, badges, gradients, glows, emoji, stat rows or invented numbers.
