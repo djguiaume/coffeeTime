@@ -32,7 +32,7 @@ The graph shows the caffeine left in your body, in mg. It is an estimate for an 
 What the studies do not say:
 
 - There is no study that predicts a "crash" time. The same 2024 review found no evidence that morning coffee causes an afternoon crash. The app's crash is the moment the caffeine no longer covers you.
-- A mid-afternoon dip in alertness happens anyway, even without lunch ([Monk 2005](https://pubmed.ncbi.nlm.nih.gov/15892914/)). Coffee can mask it, not remove it. The same drop showed up whether people ate lunch or not (Smith 2024), so the pencil zone is tied to lunch time only as a practical marker.
+- A mid-afternoon dip in alertness happens anyway, even without lunch ([Monk 2005](https://pubmed.ncbi.nlm.nih.gov/15892914/)). Coffee can mask it, not remove it. The same drop showed up whether people ate lunch or not (Smith 2024), so the red zone is tied to lunch time only as a practical marker.
 - Placing one planned coffee 15 minutes after lunch, so that it peaks as the zone starts, is our own rule built from the 45 minute peak. No study tested that timing.
 - People differ a lot. Smoking shortens the half-life, the pill and pregnancy lengthen it.
 - For sleep, 400 mg taken even 6 hours before bed cut sleep by about an hour ([Drake et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807)), and 100 mg close to bedtime can affect sleep (EFSA). A last coffee at 15:00 fits that.

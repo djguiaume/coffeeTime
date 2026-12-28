@@ -1,5 +1,5 @@
 ---
-version: 0.2.0
+version: 0.2.1
 name: CoffeeTime
 description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows the crash you get if you stop.
 colors:
@@ -16,9 +16,13 @@ typography:
 ## Overview
 A sheet of paper and three markers. The sentence says when to drink next, the doodle of the day shows why, and the big cup is how you log a coffee.
 ## Colors
-Black marker for lines and words, brown marker for coffee drunk, red marker for the crash only, pencil for hours and small notes.
+Black marker for lines and words, brown marker for coffee drunk, red marker for the crash and the after-lunch dip only, pencil for hours and small notes.
 ## Drawing
 Every line is generated with a small seeded wobble, so it looks drawn by hand and stays still between redraws. Areas are coloured in with one zigzag stroke.
+## Layout
+- The page scrolls only when the screen is too short. The drawing takes the height the rest leaves free (230 px at least).
+- The sentence stays on one line. It shrinks to fit, and wraps only when it would go under 28 px.
+- From 1000 px wide, the drawing is on the left and the cup beside it.
 ## Next coffee plan
 The cups left (cups a day minus cups drunk) are spread evenly between the last coffee and the last coffee time, and the next one is never later than 40 minutes before the predicted crash.
 ## Forecast model
@@ -31,7 +35,7 @@ The curve is the caffeine left in the body, in mg. Sources are in the README.
 ## Lunch
 - A usual lunch time is set in "my limits" (12:30 at first). "I'm having lunch" logs today's real time. Tapping the plate changes it or goes back to the usual time.
 - The plate sits on the line: pencil at the usual time, ink when logged.
-- The after-lunch dip is a pencil zone from 1 to 3 hours after lunch.
+- The after-lunch dip is coloured in red under the line from 1 to 3 hours after lunch, like the crash, with its own note and arrow. It reaches at least the pencil line, so it shows before the first coffee. Where the crash has started, the crash colouring takes over.
 - One planned coffee moves to 15 minutes after lunch when it is within 75 minutes of that time.
 ## Do's and Don'ts
 - Do let the drawing explain. No secondary labels or descriptions.
