@@ -1,5 +1,5 @@
 ---
-version: 0.3.0
+version: 0.4.0
 name: CoffeeTime
 description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows when the coffee wears off if you stop.
 colors:
@@ -44,6 +44,8 @@ The big cup is a mug with a face. It shows how you are doing right now and goes 
 - Asleep: closed eyes, little z's, mug nearly empty. Under 32 mg, or before the first coffee.
 - The mood and the coffee level use the higher of the caffeine now and in 45 minutes, so a cup you just drank counts at once.
 - Tapping it logs a coffee: coffee pours in, the face goes from how it was to surprised to awake, with a small hop.
+## Weekends
+"my limits" has "Saturday and Sunday": Track or Skip. Track is the default. With Skip, those days leave the week row, do not count towards the usual first coffee time, and on them the app rests: no plan, no tap, the mug says "Back on Monday". Coffees already saved on those days are kept.
 ## Do's and Don'ts
 - Do let the drawing explain. No secondary labels or descriptions.
 - Don't add cards, badges, gradients, glows, emoji, stat rows or invented numbers.

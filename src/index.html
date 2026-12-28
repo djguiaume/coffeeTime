@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CoffeeTime</title>
 <meta name="description" content="A simple coffee counter. It tells you when to drink your next coffee so the afternoon stays steady.">
-<meta name="version" content="0.3.0">
+<meta name="version" content="0.4.0">
 <meta name="theme-color" content="#fcfcfa">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 9h17l-2 14q-6 4-13 0z' fill='%238a5530' stroke='%231c1c1e' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M23 12q6-1 5 4t-7 5' fill='none' stroke='%231c1c1e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -177,6 +177,12 @@ dialog form{display:grid;gap:2px}
     <div class="row"><label for="limitCups" id="limitCupsLabel"></label><input type="number" id="limitCups" min="1" max="12" inputmode="numeric" required></div>
     <div class="row"><label for="limitLast" id="limitLastLabel"></label><input type="time" id="limitLast" required></div>
     <div class="row"><label for="limitLunch" id="limitLunchLabel"></label><input type="time" id="limitLunch" required></div>
+    <div class="row"><span id="wkLabel"></span>
+      <div class="pick" role="radiogroup" aria-labelledby="wkLabel">
+        <label><input type="radio" name="wk" id="wkOn" value="1"><span id="wkOnText"></span></label>
+        <label><input type="radio" name="wk" id="wkOff" value="0"><span id="wkOffText"></span></label>
+      </div>
+    </div>
     <div class="row"><span id="langLabel"></span>
       <div class="pick" role="radiogroup" aria-labelledby="langLabel">
         <label><input type="radio" name="lang" id="langEn" value="en"><span>English</span></label>
@@ -195,6 +201,7 @@ dialog form{display:grid;gap:2px}
 /* ---------- words ---------- */
 const WORDS={
 en:{limits:"my limits",
+  wk:"Saturday and Sunday",wkOn:"Track",wkOff:"Skip",hWeekend:"Enjoy your weekend",sWeekend:"No tracking on Saturday and Sunday. Coffee whenever you like.",tapWeekend:"Back on Monday",
   hFirst:"First coffee whenever you like",sFirst:"You usually start around <b>{t}</b>.",
   hNext:"Next coffee at {t}",sNext:"In {d}. Stop here and it wears off around <b>{c}</b>.",sNextOk:"In {d}.",
   hNow:"Coffee time, now",sNow:"Skip it and the coffee wears off around <b>{c}</b>.",sNowOk:"It keeps your afternoon steady.",
@@ -209,6 +216,7 @@ en:{limits:"my limits",
   cupsDay:"Cups a day",lastAt:"Last coffee at",lang:"Language",exportB:"Copy my data",copied:"Copied. Paste it anywhere to keep it.",noCopy:"Copying is blocked here.",
   graphLabel:"Drawing of today's coffees, the next ones planned and when the coffee wears off"},
 fr:{limits:"mes limites",
+  wk:"Samedi et dimanche",wkOn:"Suivre",wkOff:"Ignorer",hWeekend:"Bon week-end",sWeekend:"Pas de suivi le samedi ni le dimanche. Café quand vous voulez.",tapWeekend:"De retour lundi",
   hFirst:"Premier café quand vous voulez",sFirst:"D'habitude vous commencez vers <b>{t}</b>.",
   hNext:"Prochain café à {t}",sNext:"Dans {d}. Sans lui, plus d'effet vers <b>{c}</b>.",sNextOk:"Dans {d}.",
   hNow:"C'est l'heure du café",sNow:"Sans lui, le café ne fait plus effet vers <b>{c}</b>.",sNowOk:"Il garde votre après-midi stable.",
@@ -238,14 +246,14 @@ const clockNow=()=>{const d=new Date(),t=d.getHours()*60+d.getMinutes();return t
 const dayDate=back=>{const d=new Date(Date.now()-DAY0*60000);d.setDate(d.getDate()-back);return d};
 const dayKey=back=>{const d=dayDate(back);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(x){}
-const S={lang:store.lang||((navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en"),limit:store.limit||5,last:store.last||900,lunch:store.lunch||750,lunchLog:[],now:clockNow(),day:6,undo:null,fresh:null,seed:7,keys:[],days:[]};
+const S={lang:store.lang||((navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en"),limit:store.limit||5,last:store.last||900,lunch:store.lunch||750,lunchLog:[],weekends:store.weekends!==false,now:clockNow(),day:6,undo:null,fresh:null,seed:7,keys:[],days:[]};
 function loadDays(){ /* the last seven days, today last */
   S.keys=[6,5,4,3,2,1,0].map(dayKey);
   S.days=S.keys.map(k=>((store.days||{})[k]||[]).filter(c=>DOSE[c.k]&&c.t>=0).map(c=>e(+c.t,c.k)));
   S.lunchLog=S.keys.map(k=>{const t=(store.lunchLog||{})[k];return t>=0?+t:null});   /* a lunch logged that day, or null for the usual time */
 }
 function save(){
-  store={lang:S.lang,limit:S.limit,last:S.last,lunch:S.lunch,lunchLog:Object.fromEntries(S.keys.map((k,i)=>[k,S.lunchLog[i]]).filter(x=>x[1]!=null)),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({t:c.t,k:c.k}))]))};
+  store={lang:S.lang,limit:S.limit,last:S.last,lunch:S.lunch,weekends:S.weekends,lunchLog:Object.fromEntries(S.keys.map((k,i)=>[k,S.lunchLog[i]]).filter(x=>x[1]!=null)),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({t:c.t,k:c.k}))]))};
   try{localStorage.setItem(KEY,JSON.stringify(store))}catch(x){}
 }
 loadDays();
@@ -317,19 +325,23 @@ function cupShape(x,y,s,fill,col="var(--ink)",sw=2.4){ /* a little cup, x,y is t
 /* ---------- drawing ---------- */
 const $=id=>document.getElementById(id);
 const today=()=>S.day===6;
-function usualFirst(){const f=S.days.slice(0,6).filter(d=>d.length).map(d=>Math.min(...d.map(c=>c.t)));return f.length?r5(f.reduce((a,b)=>a+b,0)/f.length):null}
+/* Saturday and Sunday can be left out in "my limits": those days are hidden, and on them the app rests */
+const skipped=i=>!S.weekends&&[0,6].includes(dayDate(6-i).getDay());
+const resting=()=>today()&&skipped(6);
+function usualFirst(){const f=S.days.slice(0,6).filter((d,i)=>d.length&&!skipped(i)).map(d=>Math.min(...d.map(c=>c.t)));return f.length?r5(f.reduce((a,b)=>a+b,0)/f.length):null}
 
 function draw(){
   const list=S.days[S.day], now=today()?S.now:DAYEND, f=forecast(list);
   const dip=today()?nextDip(f,now):f.dips.find(d=>d.from<EVENING);
   const crash=dip&&dip.from<EVENING?dip:null;
   const count=list.filter(c=>c.k!=="decaf").length;
-  const todo=today()?plan(list,now,dip):[];
+  const todo=today()&&!resting()?plan(list,now,dip):[];
   const pf=todo.length?forecast([...list,...todo.map(t=>({t,k:"coffee"}))]):null;
   document.documentElement.lang=S.lang;
 
   let head,sub="";
-  if(!today()){head=crash?w("hWasCrash",{t:hm(crash.from)}):w("hWasGood");sub=list.length?w("sPast"):""}
+  if(resting()){head=w("hWeekend");sub=w("sWeekend")}
+  else if(!today()){head=crash?w("hWasCrash",{t:hm(crash.from)}):w("hWasGood");sub=list.length?w("sPast"):""}
   else if(!count){head=w("hFirst");const u=usualFirst();sub=u?w("sFirst",{t:hm(u)}):""}
   else if(todo.length){
     const t=todo[0],c=crash?{c:hm(crash.from)}:null;
@@ -344,16 +356,18 @@ function draw(){
   fitHead();
   seed=S.seed+99;drawCup(S.was);S.was=null;
 
-  $("also").innerHTML=today()
+  $("also").innerHTML=today()&&!resting()
     ?(S.undo?`<button type="button" class="link" id="undo">${w("undo")}</button><button type="button" class="link" data-fix="double">${w("double")}</button><button type="button" class="link" data-fix="decaf">${w("decafL")}</button>`
             :`<button type="button" class="link" data-sheet="1">${w("forgot")}</button>`+(S.lunchLog[6]==null?`<button type="button" class="link" data-lunchnow="1">${w("lunchNow")}</button>`:"")):"";
   const mg=list.reduce((a,c)=>a+DOSE[c.k],0);
-  $("tally").textContent=w(count>S.limit?"over":today()?"of":"ofPast",{n:count,m:S.limit})+(mg?w(mg>SAFE?"mgOver":"mg",{g:mg}):"");
+  $("tally").textContent=resting()&&!list.length?"":w(count>S.limit?"over":today()?"of":"ofPast",{n:count,m:S.limit})+(mg?w(mg>SAFE?"mgOver":"mg",{g:mg}):"");
   $("tally").style.color=count>S.limit||mg>SAFE?"var(--crash)":"";
 
   /* week */
   const fmt=new Intl.DateTimeFormat(S.lang,{weekday:"short"});
+  $("week").style.gridTemplateColumns=`repeat(${S.days.filter((_,i)=>i===6||!skipped(i)).length},minmax(0,1fr))`;
   $("week").innerHTML=S.days.map((d,i)=>{
+    if(skipped(i)&&i!==6)return "";
     seed=300+i*17;
     const ff=forecast(d),dd=(i===6?nextDip(ff,S.now):ff.dips.find(x=>x.from<EVENING)),X=t=>3+(t-DAY0)/(DAYEND-DAY0)*54,Y=v=>40-v/260*36;
     const p=ff.pts.filter((_,k)=>k%6===0).map(q=>[X(q.t)+j(.4),Y(q.v)+j(.5)]);
@@ -362,6 +376,7 @@ function draw(){
     const day=dayDate(6-i);
     return `<button type="button" aria-pressed="${S.day===i}" data-day="${i}"><svg viewBox="0 0 60 44" aria-hidden="true">${red}<path class="mk" d="${smooth(p)}" stroke="var(--coffee)" stroke-width="2.2"/><path class="mk" d="${stroke(2,41,58,41,.6)}" stroke="var(--ink)" stroke-width="1.6"/></svg><span>${i===6?w("today"):fmt.format(day)}</span></button>`}).join("");
 
+  $("graph").hidden=resting()&&!list.length;   /* nothing to draw on a day off */
   fitGraph();seed=S.seed;drawGraph(list,now,f,crash,todo,pf);
   save();
 }
@@ -450,7 +465,7 @@ function drawGraph(list,now,f,crash,todo,pf){
 
 /* How the mug feels: from the caffeine now, or what the last cup will give in 45 minutes. */
 function mugState(){
-  if(!today())return {mood:"awake",fill:1};
+  if(!today()||resting())return {mood:"awake",fill:1};
   const list=S.days[6],v=Math.max(lift(S.now,list),lift(S.now+45,list));
   return {mood:v<FEEL?"asleep":v<FEEL*1.6?"drowsy":"awake",fill:+(.12+.88*Math.min(1,v/110)).toFixed(2)};
 }
@@ -479,7 +494,7 @@ function drawCup(was){ /* the mug you tap. "was" is how it looked just before a 
       <g class="f0">${mugFace(was?was.mood:"asleep")}</g><g class="f1">${mugFace("wow")}</g><g class="f2">${mugFace(st.mood)}</g>
     </g>
     <path class="mk" d="${stroke(36,167,164,168,1)}" stroke="var(--ink)" stroke-width="3.2"/>
-  </svg><span>${w(today()?"tap":"tapPast")}</span>`;
+  </svg><span>${w(resting()?"tapWeekend":today()?"tap":"tapPast")}</span>`;
 }
 
 /* ---------- actions ---------- */
@@ -502,6 +517,7 @@ function openSheet(id){
   $("entrySheet").showModal();
 }
 $("cup").addEventListener("click",()=>{
+  if(resting())return;
   if(!today())return openSheet();
   S.was=mugState();add("coffee",S.now,true);
   const b=$("cup");b.classList.remove("pour");void b.offsetWidth;b.classList.add("pour");
@@ -529,10 +545,11 @@ $("graph").addEventListener("keydown",ev=>{const d=ev.target.closest(".cupmark")
 
 $("openLimits").addEventListener("click",()=>{
   $("limitTitle").textContent=w("limits");$("limitCupsLabel").textContent=w("cupsDay");$("limitLastLabel").textContent=w("lastAt");$("limitLunchLabel").textContent=w("lunchAt");$("limitLunch").value=hm(S.lunch);$("langLabel").textContent=w("lang");
+  $("wkLabel").textContent=w("wk");$("wkOnText").textContent=w("wkOn");$("wkOffText").textContent=w("wkOff");$(S.weekends?"wkOn":"wkOff").checked=true;
   $("exportBtn").textContent=w("exportB");$("limitSave").textContent=w("save");$("exportNote").textContent="";
   $("limitCups").value=S.limit;$("limitLast").value=hm(S.last);$(S.lang==="fr"?"langFr":"langEn").checked=true;$("limitSheet").showModal();
 });
-$("limitForm").addEventListener("submit",()=>{S.limit=Math.max(1,+$("limitCups").value||5);S.last=toMin($("limitLast").value);S.lunch=toMin($("limitLunch").value);S.lang=document.querySelector("input[name=lang]:checked").value;S.fresh=null;draw()});
+$("limitForm").addEventListener("submit",()=>{S.limit=Math.max(1,+$("limitCups").value||5);S.last=toMin($("limitLast").value);S.lunch=toMin($("limitLunch").value);S.weekends=$("wkOn").checked;if(skipped(S.day))S.day=6;S.lang=document.querySelector("input[name=lang]:checked").value;S.fresh=null;draw()});
 $("exportBtn").addEventListener("click",async()=>{
   const out=JSON.stringify({limit:S.limit,lastCoffee:hm(S.last),usualLunch:hm(S.lunch),lunches:Object.fromEntries(S.keys.map((k,i)=>[k,S.lunchLog[i]]).filter(x=>x[1]!=null).map(x=>[x[0],hm(x[1])])),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({time:hm(c.t),drink:c.k}))]))},null,1);
   try{await navigator.clipboard.writeText(out);$("exportNote").textContent=w("copied")}catch(x){$("exportNote").textContent=w("noCopy")}

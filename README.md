@@ -7,6 +7,7 @@ Open it: https://djguiaume.github.io/coffeeTime/
 - Tap the cup when you drink a coffee.
 - Set your usual lunch time in "my limits", or tap "I'm having lunch" when it differs. The plate on the line is your lunch.
 - The next coffee time comes from your cups a day and your last coffee time ("my limits").
+- Do not want it on Saturday and Sunday? Choose "Skip" in "my limits".
 - Everything is one page, `index.html`. Your coffees stay in your browser. There is no account and no server.
 - English and French.
 
