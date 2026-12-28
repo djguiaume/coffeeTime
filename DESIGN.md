@@ -1,5 +1,5 @@
 ---
-version: 0.1.1
+version: 0.2.0
 name: CoffeeTime
 description: A coffee counter drawn like a marker doodle. It says when to drink the next coffee and shows the crash you get if you stop.
 colors:
@@ -28,6 +28,11 @@ The curve is the caffeine left in the body, in mg. Sources are in the README.
 - The crash is when the total falls under 32 mg, the smallest dose shown to improve alertness. The pencil line marks it.
 - The day's total turns red above 400 mg.
 - A dip that starts after 19:00 counts as the evening, not as a crash. This cutoff is our own choice, not from a study.
+## Lunch
+- A usual lunch time is set in "my limits" (12:30 at first). "I'm having lunch" logs today's real time. Tapping the plate changes it or goes back to the usual time.
+- The plate sits on the line: pencil at the usual time, ink when logged.
+- The after-lunch dip is a pencil zone from 1 to 3 hours after lunch.
+- One planned coffee moves to 15 minutes after lunch when it is within 75 minutes of that time.
 ## Do's and Don'ts
 - Do let the drawing explain. No secondary labels or descriptions.
 - Don't add cards, badges, gradients, glows, emoji, stat rows or invented numbers.

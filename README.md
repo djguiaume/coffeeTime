@@ -5,6 +5,7 @@ A simple coffee counter to avoid the afternoon crash. It tells you when to drink
 Open it: https://djguiaume.github.io/coffeeTime/
 
 - Tap the cup when you drink a coffee.
+- Set your usual lunch time in "my limits", or tap "I'm having lunch" when it differs. The plate on the line is your lunch.
 - The next coffee time comes from your cups a day and your last coffee time ("my limits").
 - Everything is one page, `index.html`. Your coffees stay in your browser. There is no account and no server.
 - English and French.
@@ -25,12 +26,14 @@ The graph shows the caffeine left in your body, in mg. It is an estimate for an 
 | Rise after a cup | Peak at about 45 minutes | "99 percent absorbed within 45 minutes", peak between 15 and 120 minutes. [Antonio et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10930107/) |
 | Fade | Halves every 5 hours | Mean half-life about 5 hours, range 1.5 to 9.5 (same review). EFSA gives about 4 hours, range 2 to 8. |
 | Crash line | 32 mg left | The smallest dose that improved vigilance and reaction time. [Lieberman et al. 1987](https://link.springer.com/doi/10.1007/BF00210835). EFSA asks for 75 mg per serving before a product may claim alertness. |
+| After-lunch dip zone | 1 to 3 hours after lunch | People felt sleepier 2 to 3 hours after a meal ([Wells et al. 1997](https://pubmed.ncbi.nlm.nih.gov/9145937/)), and attention tests 1 and 2 hours after lunch time show the early-afternoon drop ([Smith 2024](https://orca.cardiff.ac.uk/166013/1/a763eac079ff1049836adc675353fe04.pdf)). |
 | Day total turns red | Above 400 mg | Up to 400 mg a day and 200 mg at once raise no safety concern for healthy adults. [EFSA 2015](https://www.efsa.europa.eu/en/efsajournal/pub/4102) |
 
 What the studies do not say:
 
 - There is no study that predicts a "crash" time. The same 2024 review found no evidence that morning coffee causes an afternoon crash. The app's crash is the moment the caffeine no longer covers you.
-- A mid-afternoon dip in alertness happens anyway, even without lunch ([Monk 2005](https://pubmed.ncbi.nlm.nih.gov/15892914/)). Coffee can mask it, not remove it.
+- A mid-afternoon dip in alertness happens anyway, even without lunch ([Monk 2005](https://pubmed.ncbi.nlm.nih.gov/15892914/)). Coffee can mask it, not remove it. The same drop showed up whether people ate lunch or not (Smith 2024), so the pencil zone is tied to lunch time only as a practical marker.
+- Placing one planned coffee 15 minutes after lunch, so that it peaks as the zone starts, is our own rule built from the 45 minute peak. No study tested that timing.
 - People differ a lot. Smoking shortens the half-life, the pill and pregnancy lengthen it.
 - For sleep, 400 mg taken even 6 hours before bed cut sleep by about an hour ([Drake et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807)), and 100 mg close to bedtime can affect sleep (EFSA). A last coffee at 15:00 fits that.
 

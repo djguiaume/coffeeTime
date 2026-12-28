@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CoffeeTime</title>
 <meta name="description" content="A simple coffee counter. It tells you when to drink your next coffee so you avoid the afternoon crash.">
-<meta name="version" content="0.1.1">
+<meta name="version" content="0.2.0">
 <meta name="theme-color" content="#fcfcfa">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 9h17l-2 14q-6 4-13 0z' fill='%238a5530' stroke='%231c1c1e' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M23 12q6-1 5 4t-7 5' fill='none' stroke='%231c1c1e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -22,6 +22,7 @@
   --hand:"Shantell Sans","Comic Neue","Segoe Print",cursive;
 }
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{background:var(--paper)}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 18px/1.35 var(--hand);font-variation-settings:"BNCE" 6,"INFM" 60;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit;font-variation-settings:inherit}
@@ -43,6 +44,7 @@ svg .ink{fill:var(--ink);font-weight:700}
 svg .red{fill:var(--crash);font-weight:800;font-size:18px}
 .mk{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .cupmark{cursor:pointer}
+svg .halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
 
 /* the big cup */
 .drink{display:grid;justify-items:center;gap:2px;margin-top:-6px}
@@ -117,7 +119,7 @@ dialog form{display:grid;gap:2px}
   <form method="dialog" id="entryForm">
     <h2 id="entryTitle"></h2>
     <div class="row"><label for="entryTime" id="entryTimeLabel"></label><input type="time" id="entryTime" required></div>
-    <div class="row"><span id="entryKindLabel"></span>
+    <div class="row" id="kindRow"><span id="entryKindLabel"></span>
       <div class="pick" role="radiogroup" aria-labelledby="entryKindLabel">
         <label><input type="radio" name="kind" id="kindCoffee" value="coffee"><span data-t="coffee"></span></label>
         <label><input type="radio" name="kind" id="kindDouble" value="double"><span data-t="double"></span></label>
@@ -136,6 +138,7 @@ dialog form{display:grid;gap:2px}
     <h2 id="limitTitle"></h2>
     <div class="row"><label for="limitCups" id="limitCupsLabel"></label><input type="number" id="limitCups" min="1" max="12" inputmode="numeric" required></div>
     <div class="row"><label for="limitLast" id="limitLastLabel"></label><input type="time" id="limitLast" required></div>
+    <div class="row"><label for="limitLunch" id="limitLunchLabel"></label><input type="time" id="limitLunch" required></div>
     <div class="row"><span id="langLabel"></span>
       <div class="pick" role="radiogroup" aria-labelledby="langLabel">
         <label><input type="radio" name="lang" id="langEn" value="en"><span>English</span></label>
@@ -162,7 +165,7 @@ en:{limits:"my limits",
   tap:"Tap the cup when you drink one",tapPast:"Add a coffee I forgot",
   double:"it was a double",decafL:"it was a decaf",forgot:"I forgot one",undo:"oops, undo",
   coffee:"Coffee",doubleK:"Double",decaf:"Decaf",
-  of:"{n} of {m} today",mg:", about {g} mg",mgOver:", about {g} mg, more than the 400 a day called safe",why:"what the forecast is based on",ofPast:"{n} of {m} that day",over:"{n} of {m}, over your limit",
+  of:"{n} of {m} today",mg:", about {g} mg",mgOver:", about {g} mg, more than the 400 a day called safe",why:"what the forecast is based on",lunchNow:"I'm having lunch",lunch:"Lunch",lunchAt:"Usual lunch at",dipZone:"after-lunch dip",usual:"Back to usual time",ofPast:"{n} of {m} that day",over:"{n} of {m}, over your limit",
   now:"now",crashAt:"crash {t}",plan:"with the plan",last:"last one",today:"today",
   add:"Add a coffee",edit:"Change this coffee",time:"Time",drink:"Drink",remove:"Remove",save:"Save",
   cupsDay:"Cups a day",lastAt:"Last coffee at",lang:"Language",exportB:"Copy my data",copied:"Copied. Paste it anywhere to keep it.",noCopy:"Copying is blocked here.",
@@ -176,7 +179,7 @@ fr:{limits:"mes limites",
   tap:"Touchez la tasse quand vous en buvez un",tapPast:"Ajouter un café oublié",
   double:"c'était un double",decafL:"c'était un déca",forgot:"j'en ai oublié un",undo:"oups, annuler",
   coffee:"Café",doubleK:"Double",decaf:"Déca",
-  of:"{n} sur {m} aujourd'hui",mg:", environ {g} mg",mgOver:", environ {g} mg, plus que les 400 par jour jugés sûrs",why:"sur quoi repose la prévision",ofPast:"{n} sur {m} ce jour-là",over:"{n} sur {m}, limite dépassée",
+  of:"{n} sur {m} aujourd'hui",mg:", environ {g} mg",mgOver:", environ {g} mg, plus que les 400 par jour jugés sûrs",why:"sur quoi repose la prévision",lunchNow:"je déjeune",lunch:"Déjeuner",lunchAt:"Déjeuner habituel à",dipZone:"creux d'après déjeuner",usual:"Revenir à l'heure habituelle",ofPast:"{n} sur {m} ce jour-là",over:"{n} sur {m}, limite dépassée",
   now:"maintenant",crashAt:"coup de barre {t}",plan:"avec le plan",last:"le dernier",today:"auj.",
   add:"Ajouter un café",edit:"Modifier ce café",time:"Heure",drink:"Boisson",remove:"Supprimer",save:"Enregistrer",
   cupsDay:"Tasses par jour",lastAt:"Dernier café à",lang:"Langue",exportB:"Copier mes données",copied:"Copié. Collez-le où vous voulez pour le garder.",noCopy:"La copie est bloquée ici.",
@@ -188,6 +191,7 @@ const w=(k,v={})=>WORDS[S.lang][k].replace(/\{(\w)\}/g,(_,x)=>v[x]);
 const DAY0=300, DAYEND=1500, EVENING=1140, REDSTOP=1290;   /* a day starts at 05:00; the drawing runs to 01:00 */
 const DOSE={coffee:65,double:130,decaf:3};   /* mg of caffeine: a capsule espresso or lungo is about 65 mg (Desbrow 2019) */
 const FEEL=32;                               /* mg: the smallest dose shown to improve alertness (Lieberman 1987) */
+const DIP=[60,180];                           /* minutes after lunch: studies find people sleepier 1 to 3 hours after it (Wells 1997, Smith 2024) */
 const SAFE=400;                              /* mg a day that raises no safety concern for adults (EFSA 2015) */
 const KEY="coffeetime.v1";
 let uid=1;const e=(t,k="coffee")=>({id:uid++,t,k});
@@ -196,13 +200,14 @@ const clockNow=()=>{const d=new Date(),t=d.getHours()*60+d.getMinutes();return t
 const dayDate=back=>{const d=new Date(Date.now()-DAY0*60000);d.setDate(d.getDate()-back);return d};
 const dayKey=back=>{const d=dayDate(back);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(x){}
-const S={lang:store.lang||((navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en"),limit:store.limit||5,last:store.last||900,now:clockNow(),day:6,undo:null,fresh:null,seed:7,keys:[],days:[]};
+const S={lang:store.lang||((navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en"),limit:store.limit||5,last:store.last||900,lunch:store.lunch||750,lunchLog:[],now:clockNow(),day:6,undo:null,fresh:null,seed:7,keys:[],days:[]};
 function loadDays(){ /* the last seven days, today last */
   S.keys=[6,5,4,3,2,1,0].map(dayKey);
   S.days=S.keys.map(k=>((store.days||{})[k]||[]).filter(c=>DOSE[c.k]&&c.t>=0).map(c=>e(+c.t,c.k)));
+  S.lunchLog=S.keys.map(k=>{const t=(store.lunchLog||{})[k];return t>=0?+t:null});   /* a lunch logged that day, or null for the usual time */
 }
 function save(){
-  store={lang:S.lang,limit:S.limit,last:S.last,days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({t:c.t,k:c.k}))]))};
+  store={lang:S.lang,limit:S.limit,last:S.last,lunch:S.lunch,lunchLog:Object.fromEntries(S.keys.map((k,i)=>[k,S.lunchLog[i]]).filter(x=>x[1]!=null)),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({t:c.t,k:c.k}))]))};
   try{localStorage.setItem(KEY,JSON.stringify(store))}catch(x){}
 }
 loadDays();
@@ -236,7 +241,11 @@ function plan(list,now,dip){
   if(dip)first=Math.min(first,dip.from-40);
   first=Math.min(Math.max(r5(first),now),S.last);
   const out=[];for(let k=0;k<left;k++)out.push(left===1?first:r5(first+k*(S.last-first)/(left-1)));
-  return [...new Set(out)];
+  /* one cup goes 15 minutes after lunch, so that it peaks as the after-lunch dip starts */
+  const want=r5((S.lunchLog[6]??S.lunch)+DIP[0]-45);
+  if(want>=now&&want<=S.last){let near=0;out.forEach((t,i)=>{if(Math.abs(t-want)<Math.abs(out[near]-want))near=i});
+    if(Math.abs(out[near]-want)<=75&&!(near===0&&dip&&want>dip.from-40))out[near]=want}
+  return [...new Set(out)].sort((a,b)=>a-b);
 }
 
 /* ---------- marker strokes ---------- */
@@ -299,7 +308,7 @@ function draw(){
 
   $("also").innerHTML=today()
     ?(S.undo?`<button type="button" class="link" id="undo">${w("undo")}</button><button type="button" class="link" data-fix="double">${w("double")}</button><button type="button" class="link" data-fix="decaf">${w("decafL")}</button>`
-            :`<button type="button" class="link" data-sheet="1">${w("forgot")}</button>`):"";
+            :`<button type="button" class="link" data-sheet="1">${w("forgot")}</button>`+(S.lunchLog[6]==null?`<button type="button" class="link" data-lunchnow="1">${w("lunchNow")}</button>`:"")):"";
   const mg=list.reduce((a,c)=>a+DOSE[c.k],0);
   $("tally").textContent=w(count>S.limit?"over":today()?"of":"ofPast",{n:count,m:S.limit})+(mg?w(mg>SAFE?"mgOver":"mg",{g:mg}):"");
   $("tally").style.color=count>S.limit||mg>SAFE?"var(--crash)":"";
@@ -329,6 +338,9 @@ function drawGraph(list,now,f,crash,todo,pf){
   let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${w("graphLabel")}">`;
   /* hours in pencil */
   for(let h=6;h<=24;h+=3){const x=X(h*60);s+=`<path class="mk" d="${stroke(x,base+2,x,base+9,.4)}" stroke="var(--pencil)" stroke-width="1.6"/><text x="${x}" y="${base+25}" text-anchor="middle">${h%24}h</text>`}
+  /* the after-lunch dip, in pencil */
+  const lt=S.lunchLog[S.day]??S.lunch,logged=S.lunchLog[S.day]!=null,za=X(lt+DIP[0]),zb=X(lt+DIP[1]);
+  s+=`<path class="mk" d="${scribble(za,zb,()=>top-6,base,5)}" stroke="var(--pencil)" stroke-width="1.2" opacity=".32"/>`;
   /* coffee you drank: coloured in brown up to now */
   if(list.length){
     const from=X(Math.min(...list.map(c=>c.t)));
@@ -339,7 +351,7 @@ function drawGraph(list,now,f,crash,todo,pf){
       if(b>a)s+=`<path class="mk" d="${scribble(a,b,topY,base,9)}" stroke="var(--crash)" stroke-width="2.6"/>`}
     s+=`<path class="mk" d="${smooth(pick(f.pts,DAY0,DAYEND))}" stroke="var(--ink)" stroke-width="3"/>`;
     /* under this pencil line there is too little caffeine left to feel */
-    s+=`<path class="mk" d="${stroke(L,Y(FEEL),R,Y(FEEL),.6)}" stroke="var(--pencil)" stroke-width="1.5" stroke-dasharray="2 6"/><text x="${L-6}" y="${Y(FEEL)-6}">${FEEL} mg</text>`;
+    s+=`<path class="mk" d="${stroke(L,Y(FEEL),R,Y(FEEL),.6)}" stroke="var(--pencil)" stroke-width="1.5" stroke-dasharray="2 6"/><text class="halo" x="${L-6}" y="${Y(FEEL)-6}">${FEEL} mg</text>`;
   }
   /* the plan: dotted */
   if(pf){const p=pick(pf.pts,todo[0]-10,DAYEND);
@@ -347,15 +359,18 @@ function drawGraph(list,now,f,crash,todo,pf){
     const q=pf.pts.find(v=>v.t>=Math.min(todo[todo.length-1]+100,DAYEND-300)),q2=pf.pts.find(v=>v.t>=q.t+180),ang=Math.atan2(Y(q2.v)-Y(q.v),X(q2.t)-X(q.t))*180/Math.PI;
     s+=`<text x="${X(q.t)}" y="${Y(q.v)-13}" transform="rotate(${ang.toFixed(1)} ${X(q.t)} ${Y(q.v)-13})">${w("plan")}</text>`}
   s+=`<path class="mk" d="${stroke(L-8,base,R+8,base,1)}" stroke="var(--ink)" stroke-width="3"/>`;
+  s+=`<text class="halo" x="${za+15}" y="${base-8}" transform="rotate(-90 ${za+15} ${base-8})">${w("dipZone")}</text>`;
   /* crash note with an arrow */
-  if(crash){const xc=X(crash.from),yc=Y(lift(crash.from,list)),right=xc<W*.55,tx=right?xc+34:xc-30,ty=pf?Math.max(Y(pf.peak)-22,top+16):Math.max(yc-70,top+16);
-    const far=ty+8;
-    s+=`<text class="red" x="${tx}" y="${ty}" text-anchor="${right?"start":"end"}" transform="rotate(-4 ${tx} ${ty})">${w("crashAt",{t:hm(crash.from)})}</text>
-    <path class="mk" d="${smooth([[tx+(right?-6:6),far],[xc+(right?10:-10)+j(2),(far+yc)/2+j(3)],[xc+(right?2:-2),yc-8]])}" stroke="var(--crash)" stroke-width="2.4"/>
-    <path class="mk" d="M${xc-5} ${yc-17}L${xc+(right?2:-2)} ${yc-7}L${xc+9} ${yc-15}" stroke="var(--crash)" stroke-width="2.4"/>`}
+  if(crash){const xc=X(crash.from),yc=Y(lift(crash.from,list)),ty=Math.max(yc-36,top+4),tx=Math.max(Math.min(xc-10,R-112),L);
+    s+=`<text class="red halo" x="${tx}" y="${ty}" transform="rotate(-3 ${tx} ${ty})">${w("crashAt",{t:hm(crash.from)})}</text>
+    <path class="mk" d="${stroke(xc+3,ty+7,xc+1,yc-8,.8)}" stroke="var(--crash)" stroke-width="2.4"/>
+    <path class="mk" d="M${xc-5} ${yc-15}L${xc+1} ${yc-7}L${xc+8} ${yc-14}" stroke="var(--crash)" stroke-width="2.4"/>`}
   /* now */
   if(today()){const end=xn>R-80;
     s+=`<path class="mk" d="${stroke(xn,top-16,xn,base,.8)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 6"/><text class="ink" x="${end?xn-7:xn+7}" y="${top-12}" text-anchor="${end?"end":"start"}">${w("now")} ${hm(now)}</text>`}
+  /* lunch is a plate on the line: drawn in ink when logged, in pencil at the usual time */
+  {const x=X(lt),ring=r=>{const p=[];for(let a=0;a<=7;a++)p.push([x+Math.cos(a*.9)*r+j(.5),base+Math.sin(a*.9)*r+j(.5)]);return smooth(p)},col=logged?"var(--ink)":"var(--pencil)";
+    s+=`<g class="cupmark" data-lunch="1" role="button" tabindex="0" aria-label="${w("lunch")} ${hm(lt)}"><rect x="${x-18}" y="${base-18}" width="36" height="36" fill="transparent"/><path class="mk" d="${ring(10)}" style="fill:var(--paper)" stroke="${col}" stroke-width="${logged?2.4:1.8}"/><path class="mk" d="${ring(5.5)}" stroke="${col}" stroke-width="1.6"/></g>`}
   /* cups under the line: coloured in when drunk, empty when planned */
   const cy=base+56;
   for(const c of list){const x=X(c.t),sc=c.k==="double"?1.25:1;
@@ -383,8 +398,15 @@ function drawCup(){ /* the big cup you tap */
 
 /* ---------- actions ---------- */
 function add(k,t,quick){const c=e(t,k);S.days[S.day].push(c);S.undo=quick?c.id:null;S.fresh=c.id;S.seed++;draw()}
-let editing=null;
+let editing=null,lunching=false;
+function openLunch(){
+  lunching=true;editing=null;
+  $("entryTitle").textContent=w("lunch");$("entryTimeLabel").textContent=w("time");$("kindRow").hidden=true;
+  $("entryRemove").textContent=w("usual");$("entryRemove").hidden=S.lunchLog[S.day]==null;$("entrySave").textContent=w("save");
+  $("entryTime").value=hm(S.lunchLog[S.day]??S.lunch);$("entrySheet").showModal();
+}
 function openSheet(id){
+  lunching=false;$("kindRow").hidden=false;
   editing=id?S.days[S.day].find(c=>c.id==id):null;
   $("entryTitle").textContent=w(editing?"edit":"add");$("entryTimeLabel").textContent=w("time");$("entryKindLabel").textContent=w("drink");
   $("entrySheet").querySelector("[data-t=coffee]").textContent=w("coffee");$("entrySheet").querySelector("[data-t=double]").textContent=w("doubleK");$("entrySheet").querySelector("[data-t=decaf]").textContent=w("decaf");
@@ -399,8 +421,10 @@ $("cup").addEventListener("click",()=>{
   const b=$("cup");b.classList.remove("sip");void b.offsetWidth;b.classList.add("sip");
 });
 document.addEventListener("click",ev=>{
-  const b=ev.target.closest("[data-fix],[data-sheet],[data-edit],[data-day],#undo");if(!b)return;
+  const b=ev.target.closest("[data-fix],[data-sheet],[data-edit],[data-day],[data-lunch],[data-lunchnow],#undo");if(!b)return;
   S.fresh=null;
+  if(b.dataset.lunch)return openLunch();
+  if(b.dataset.lunchnow){S.lunchLog[6]=S.now;S.undo=null;return draw()}
   if(b.dataset.fix){const c=S.days[6].find(c=>c.id===S.undo);if(c)c.k=b.dataset.fix;S.undo=null;draw()}
   else if(b.dataset.sheet)openSheet();
   else if(b.dataset.edit)openSheet(b.dataset.edit);
@@ -408,21 +432,22 @@ document.addEventListener("click",ev=>{
   else if(b.id==="undo"){S.days[6]=S.days[6].filter(c=>c.id!==S.undo);S.undo=null;draw()}
 });
 $("entryForm").addEventListener("submit",()=>{
-  const t=toMin($("entryTime").value),k=document.querySelector("input[name=kind]:checked").value;
+  const t=toMin($("entryTime").value),k=(document.querySelector("input[name=kind]:checked")||{}).value||"coffee";
+  if(lunching){S.lunchLog[S.day]=t;S.fresh=null;return draw()}
   if(editing){editing.t=t;editing.k=k;S.fresh=null;S.undo=null;draw()}else add(k,t,false);
 });
-$("entryRemove").addEventListener("click",()=>{S.days[S.day]=S.days[S.day].filter(c=>c!==editing);S.undo=null;$("entrySheet").close();draw()});
+$("entryRemove").addEventListener("click",()=>{if(lunching){S.lunchLog[S.day]=null;$("entrySheet").close();return draw()}S.days[S.day]=S.days[S.day].filter(c=>c!==editing);S.undo=null;$("entrySheet").close();draw()});
 for(const d of document.querySelectorAll("dialog"))d.addEventListener("click",ev=>{if(ev.target===d)d.close()});
-$("graph").addEventListener("keydown",ev=>{const d=ev.target.closest(".cupmark");if(d&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();openSheet(d.dataset.edit)}});
+$("graph").addEventListener("keydown",ev=>{const d=ev.target.closest(".cupmark");if(d&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();d.dataset.lunch?openLunch():openSheet(d.dataset.edit)}});
 
 $("openLimits").addEventListener("click",()=>{
-  $("limitTitle").textContent=w("limits");$("limitCupsLabel").textContent=w("cupsDay");$("limitLastLabel").textContent=w("lastAt");$("langLabel").textContent=w("lang");
+  $("limitTitle").textContent=w("limits");$("limitCupsLabel").textContent=w("cupsDay");$("limitLastLabel").textContent=w("lastAt");$("limitLunchLabel").textContent=w("lunchAt");$("limitLunch").value=hm(S.lunch);$("langLabel").textContent=w("lang");
   $("exportBtn").textContent=w("exportB");$("limitSave").textContent=w("save");$("exportNote").textContent="";
   $("limitCups").value=S.limit;$("limitLast").value=hm(S.last);$(S.lang==="fr"?"langFr":"langEn").checked=true;$("limitSheet").showModal();
 });
-$("limitForm").addEventListener("submit",()=>{S.limit=Math.max(1,+$("limitCups").value||5);S.last=toMin($("limitLast").value);S.lang=document.querySelector("input[name=lang]:checked").value;S.fresh=null;draw()});
+$("limitForm").addEventListener("submit",()=>{S.limit=Math.max(1,+$("limitCups").value||5);S.last=toMin($("limitLast").value);S.lunch=toMin($("limitLunch").value);S.lang=document.querySelector("input[name=lang]:checked").value;S.fresh=null;draw()});
 $("exportBtn").addEventListener("click",async()=>{
-  const out=JSON.stringify({limit:S.limit,lastCoffee:hm(S.last),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({time:hm(c.t),drink:c.k}))]))},null,1);
+  const out=JSON.stringify({limit:S.limit,lastCoffee:hm(S.last),usualLunch:hm(S.lunch),lunches:Object.fromEntries(S.keys.map((k,i)=>[k,S.lunchLog[i]]).filter(x=>x[1]!=null).map(x=>[x[0],hm(x[1])])),days:Object.fromEntries(S.keys.map((k,i)=>[k,S.days[i].map(c=>({time:hm(c.t),drink:c.k}))]))},null,1);
   try{await navigator.clipboard.writeText(out);$("exportNote").textContent=w("copied")}catch(x){$("exportNote").textContent=w("noCopy")}
 });
 
