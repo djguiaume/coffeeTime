@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoffeeTime crash forecast</title>
+<meta name="claude:search" content="A coffee counter built around one graph of the day. The graph shows how the lift from each coffee rises and fades, and marks in red when the afternoon crash is predicted. You log a coffee in one tap, drag a planned coffee along the day to see how the crash moves, and look back over seven days. Also known as a caffeine tracker or coffee log.">
+<style>
+@font-face{font-family:Archivo;font-weight:400 900;font-stretch:62% 125%;src:url(data:font/woff2;base64,__ARCHIVO__) format("woff2")}
+
+/* Layout idea: the day is one wide strip. A sentence says when the crash comes, the graph shows why, the buttons sit under it. Everything is left aligned. */
+:root{
+  color-scheme:light;
+  --sky:#cfe1ec;        /* the page: daytime sky */
+  --ink:#1a1310;        /* text, lines */
+  --coffee:#4a2a1a;     /* the lift you have had */
+  --crash:#d7281c;      /* only ever means the crash */
+  --paper:#ffffff;      /* sheets and the main button's text */
+  --quiet:#3d4a52;      /* axis text */
+  --tight:"Archivo","Arial Narrow",Arial,sans-serif;
+  --text:"Archivo",Arial,Helvetica,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){color-scheme:dark;--sky:#13212c;--ink:#f3f6f8;--coffee:#c98b5c;--crash:#ff5a47;--paper:#1e303d;--quiet:#d5dee4}
+}
+:root[data-theme="dark"]{color-scheme:dark;--sky:#13212c;--ink:#f3f6f8;--coffee:#c98b5c;--crash:#ff5a47;--paper:#1e303d;--quiet:#d5dee4}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--sky)}
+body{margin:0;background:var(--sky);color:var(--ink);font:400 17px/1.4 var(--text);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-align:left}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.app{max-width:1120px;margin:0 auto;padding:20px 20px 40px;display:grid;gap:28px}
+
+/* top line */
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.name{font:800 20px/1 var(--tight);font-stretch:75%;letter-spacing:.01em}
+.link{font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;min-height:44px;display:inline-flex;align-items:center}
+
+/* the forecast sentence */
+.says{display:grid;gap:10px}
+h1{margin:0;font:800 clamp(54px,17.5vw,132px)/.88 var(--tight);font-stretch:62%;letter-spacing:-.01em;text-wrap:balance;font-variant-numeric:tabular-nums}
+.advice{margin:0;font-size:19px;max-width:34em;min-height:2.8em}
+.advice b{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* the graph bleeds to the screen edges on a phone */
+.graph{margin-inline:-20px;position:relative}
+.graph svg{display:block;width:100%;overflow:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.graph text{font:600 13px/1 var(--text);fill:var(--quiet);font-variant-numeric:tabular-nums}
+.graph .tag{fill:var(--ink);font-weight:700}
+.graph .ontag{fill:#fff;font-weight:700}
+.dot{cursor:pointer}
+.ghost{cursor:ew-resize}
+
+/* log a coffee */
+.drink{display:grid;gap:14px}
+.cups{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.cups button{min-height:56px;padding:0 22px;border:2px solid var(--ink);border-radius:6px;font-weight:700;font-size:18px;display:inline-flex;align-items:center}
+.cups .main{background:var(--ink);color:var(--sky);padding:0 30px;font-size:20px}
+.cups button:active{transform:translateY(2px)}
+.cups .other{border:0;padding:0 6px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;font-weight:600}
+.count{display:flex;align-items:center;gap:12px;margin:0;min-height:44px;flex-wrap:wrap}
+.count svg{flex:none}
+.count b{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* today's coffees */
+.log{list-style:none;margin:0;padding:0;display:grid;border-top:2px solid var(--ink);max-width:520px}
+.log button{display:grid;grid-template-columns:4.2em 1fr auto;align-items:center;width:100%;min-height:50px;border-bottom:1px solid color-mix(in srgb,var(--ink) 35%,transparent);font-variant-numeric:tabular-nums}
+.log time{font-weight:700}
+.log u{text-underline-offset:4px}
+
+/* seven days */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week button{display:grid;gap:6px;padding:8px 4px 6px;border-bottom:4px solid transparent;font-size:15px;text-align:center}
+.week button[aria-pressed="true"]{border-bottom-color:var(--ink);font-weight:700}
+.week svg{width:100%;height:40px;display:block}
+@media (min-width:760px){.week svg{height:72px}}
+
+/* sheets */
+dialog{border:0;padding:24px;width:min(380px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border-radius:6px;margin:auto}
+dialog::backdrop{background:rgb(10 20 28/.55)}
+dialog h2{margin:0 0 14px;font:800 34px/1 var(--tight);font-stretch:62%}
+dialog form{display:grid;gap:4px}
+.row{display:flex;justify-content:space-between;align-items:center;min-height:56px;gap:16px}
+.row input[type=time],.row input[type=number]{width:120px;height:46px;border:2px solid var(--ink);background:transparent;padding:0 10px;font-size:18px;border-radius:4px;font-variant-numeric:tabular-nums}
+.pick{display:flex;border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.pick label{position:relative;display:block}
+.pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pick span{display:flex;align-items:center;height:42px;padding:0 13px;font-weight:600}
+.pick input:checked+span{background:var(--ink);color:var(--paper)}
+.pick input:focus-visible+span{outline:3px solid var(--ink);outline-offset:-6px}
+.acts{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px}
+.acts .ok{background:var(--ink);color:var(--paper);min-height:48px;padding:0 24px;border-radius:6px;font-weight:700}
+.note{margin:6px 0 0;font-size:15px}
+
+/* review aid, not part of the product */
+.aid{max-width:1120px;margin:0 auto;padding:16px 20px 28px;border-top:1px dashed var(--ink);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:15px}
+.aid input{flex:1 1 220px;accent-color:var(--ink);height:44px}
+
+@media (min-width:760px){
+  .app{padding:32px 40px 56px;gap:36px}
+  .graph{margin-inline:0}
+  .advice{font-size:21px}
+  .below{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:56px;align-items:start}
+}
+.below{display:grid;gap:28px}
+@media (prefers-reduced-motion:no-preference){
+  .cups button{transition:transform .08s}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <span class="name">CoffeeTime</span>
+    <button class="link" id="openLimits" type="button"></button>
+  </div>
+
+  <div class="says" aria-live="polite">
+    <h1 id="head"></h1>
+    <p class="advice" id="advice"></p>
+  </div>
+
+  <div class="graph" id="graph"></div>
+
+  <div class="below">
+    <div class="drink">
+      <div class="cups" id="cups"></div>
+      <p class="count" id="count"></p>
+      <ul class="log" id="log"></ul>
+    </div>
+    <div class="week" id="week"></div>
+  </div>
+</main>
+
+<div class="aid">
+  <label for="clock" id="clockLabel"></label>
+  <input type="range" id="clock" min="300" max="1380" step="5" value="700">
+</div>
+
+<dialog id="entrySheet" aria-labelledby="entryTitle">
+  <form method="dialog" id="entryForm">
+    <h2 id="entryTitle"></h2>
+    <div class="row"><label for="entryTime" id="entryTimeLabel"></label><input type="time" id="entryTime" required></div>
+    <div class="row"><span id="entryKindLabel"></span>
+      <div class="pick" role="radiogroup" aria-labelledby="entryKindLabel">
+        <label><input type="radio" name="kind" id="kindCoffee" value="coffee"><span data-t="coffee"></span></label>
+        <label><input type="radio" name="kind" id="kindDouble" value="double"><span data-t="double"></span></label>
+        <label><input type="radio" name="kind" id="kindDecaf" value="decaf"><span data-t="decaf"></span></label>
+      </div>
+    </div>
+    <div class="acts">
+      <button type="button" class="link" id="entryRemove"></button>
+      <button type="submit" class="ok" id="entrySave"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="limitSheet" aria-labelledby="limitTitle">
+  <form method="dialog" id="limitForm">
+    <h2 id="limitTitle"></h2>
+    <div class="row"><label for="limitCups" id="limitCupsLabel"></label><input type="number" id="limitCups" min="1" max="12" inputmode="numeric" required></div>
+    <div class="row"><label for="limitLast" id="limitLastLabel"></label><input type="time" id="limitLast" required></div>
+    <div class="row"><span id="langLabel"></span>
+      <div class="pick" role="radiogroup" aria-labelledby="langLabel">
+        <label><input type="radio" name="lang" id="langEn" value="en"><span>English</span></label>
+        <label><input type="radio" name="lang" id="langFr" value="fr"><span>Français</span></label>
+      </div>
+    </div>
+    <div class="acts">
+      <button type="button" class="link" id="exportBtn"></button>
+      <button type="submit" class="ok" id="limitSave"></button>
+    </div>
+    <p class="note" id="exportNote" aria-live="polite"></p>
+  </form>
+</dialog>
+
+<script>
+/* ---------- words ---------- */
+const WORDS={
+en:{limits:"Limits",none:"No coffee yet",crash:"Crash around {t}",dip:"In the dip since {t}",good:"Good until {t}",goodAll:"Good all day",
+  wasCrash:"Crashed at {t}",wasGood:"No crash that day",
+  aNone:"Log your first coffee and the forecast starts.",aMove:"A coffee at <b>{t}</b> moves it to <b>{c}</b>.",aHold:"A coffee at <b>{t}</b> holds you until <b>{c}</b>.",
+  aNow:"A coffee now picks you up around <b>{t}</b>.",aDone:"No more coffee needed today.",aLimit:"You are at {n} of {m}. One more is over your limit.",
+  aLate:"It is past <b>{t}</b>, your last coffee time.",aPast:"Tap a dot to change a coffee, or add one you forgot.",
+  coffee:"Coffee",double:"Double",decaf:"Decaf",other:"Other time",forgot:"Add a forgotten coffee",
+  of:"<b>{n} of {m}</b> today",ofPast:"<b>{n} of {m}</b> that day",over:"<b>{n} of {m}</b>, over your limit",undo:"Undo",change:"Change",
+  now:"now",last:"last coffee",line:"half your peak",today:"Today",
+  add:"Add a coffee",edit:"Change this coffee",time:"Time",drink:"Drink",remove:"Remove",save:"Save",
+  cupsDay:"Cups a day",lastAt:"Last coffee at",lang:"Language",exportB:"Copy my data",copied:"Copied. Paste it anywhere to keep it.",noCopy:"Copying is blocked here.",
+  clock:"Mock-up clock, not part of the app: {t}",graphLabel:"Graph of today's coffee lift and the predicted crash"},
+fr:{limits:"Limites",none:"Pas encore de café",crash:"Coup de barre vers {t}",dip:"Coup de barre depuis {t}",good:"Ça tient jusqu'à {t}",goodAll:"Ça tient toute la journée",
+  wasCrash:"Coup de barre à {t}",wasGood:"Pas de coup de barre",
+  aNone:"Notez votre premier café et la prévision démarre.",aMove:"Un café à <b>{t}</b> le repousse à <b>{c}</b>.",aHold:"Un café à <b>{t}</b> vous tient jusqu'à <b>{c}</b>.",
+  aNow:"Un café maintenant vous relance vers <b>{t}</b>.",aDone:"Plus besoin de café aujourd'hui.",aLimit:"Vous en êtes à {n} sur {m}. Un de plus dépasse votre limite.",
+  aLate:"Il est plus de <b>{t}</b>, l'heure de votre dernier café.",aPast:"Touchez un point pour modifier un café, ou ajoutez un oubli.",
+  coffee:"Café",double:"Double",decaf:"Déca",other:"Autre heure",forgot:"Ajouter un café oublié",
+  of:"<b>{n} sur {m}</b> aujourd'hui",ofPast:"<b>{n} sur {m}</b> ce jour-là",over:"<b>{n} sur {m}</b>, limite dépassée",undo:"Annuler",change:"Modifier",
+  now:"maintenant",last:"dernier café",line:"moitié du pic",today:"Auj.",
+  add:"Ajouter un café",edit:"Modifier ce café",time:"Heure",drink:"Boisson",remove:"Supprimer",save:"Enregistrer",
+  cupsDay:"Tasses par jour",lastAt:"Dernier café à",lang:"Langue",exportB:"Copier mes données",copied:"Copié. Collez-le où vous voulez pour le garder.",noCopy:"La copie est bloquée ici.",
+  clock:"Horloge de la maquette, hors application : {t}",graphLabel:"Graphique de l'effet des cafés du jour et du coup de barre prévu"}
+};
+const w=(k,v={})=>WORDS[S.lang][k].replace(/\{(\w)\}/g,(_,x)=>v[x]);
+
+/* ---------- state (sample days; the real app keeps this in the browser) ---------- */
+const DAY0=300, DAYEND=1500, EVENING=1140, REDSTOP=1260;   /* day runs 05:00 to 01:00 on the graph */
+const DOSE={coffee:80,double:160,decaf:4};
+let uid=1;const e=(t,k="coffee")=>({id:uid++,t,k});
+const S={lang:"en",limit:5,last:900,now:700,day:6,ghost:null,undo:null,
+  days:[ /* six past days, then today */
+    [e(425),e(470),e(520),e(545)],
+    [e(410),e(560),e(730),e(880)],
+    [e(440),e(500,"double"),e(790)],
+    [e(480),e(615),e(770),e(895),e(1010,"decaf")],
+    [e(405),e(450),e(505),e(560),e(840),e(930)],
+    [e(535),e(690)],
+    [e(410),e(495),e(570)]
+  ]};
+const hm=t=>{t=((Math.round(t)%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+const toMin=s=>{const[a,b]=s.split(":").map(Number);let t=a*60+b;return t<DAY0?t+1440:t};
+
+/* ---------- the forecast: a simple rise-and-fade curve per cup. A crash is when the lift falls under half of the day's peak. ---------- */
+const KE=Math.LN2/300, KA=Math.LN2/10;
+function lift(t,list){let v=0;for(const c of list){const d=t-c.t;if(d>0)v+=DOSE[c.k]*KA/(KA-KE)*(Math.exp(-KE*d)-Math.exp(-KA*d))}return v}
+function forecast(list){
+  const pts=[],dips=[];let run=0,open=null;
+  for(let t=DAY0;t<=DAYEND;t+=5){
+    const v=lift(t,list);run=Math.max(run,v);pts.push({t,v});
+    const low=run>=30&&v<run/2;
+    if(low&&!open){open={from:t,to:DAYEND,line:run/2};dips.push(open)}
+    if(!low&&open){open.to=t;open=null}
+  }
+  return {pts,dips,peak:run};
+}
+const nextDip=(f,after)=>f.dips.find(d=>d.to>after);
+function bestNext(list,now,dip){
+  let best=null;const stop=Math.min(S.last,dip.from);
+  for(let t=Math.ceil(now/5)*5;t<=stop;t+=5){
+    const d=nextDip(forecast([...list,{t,k:"coffee"}]),now),c=d?d.from:DAYEND;
+    if(!best||c>best.c)best={t,c};
+  }
+  return best;
+}
+
+/* ---------- drawing ---------- */
+const $=id=>document.getElementById(id);
+const today=()=>S.day===6;
+function draw(){
+  const list=S.days[S.day], now=today()?S.now:DAYEND, f=forecast(list), dip=today()?nextDip(f,now):f.dips.find(d=>d.from<EVENING);
+  const count=list.filter(c=>c.k!=="decaf").length;
+  document.documentElement.lang=S.lang;
+
+  /* ghost: the coffee you could still drink */
+  let ghost=null;
+  if(today()&&dip&&dip.from<EVENING&&count<S.limit&&now<=S.last&&list.length){
+    if(dip.from<=now)ghost={t:now,fixed:true};
+    else{const b=bestNext(list,now,dip);if(b)ghost={t:S.ghost!=null?Math.min(Math.max(S.ghost,now),S.last):b.t}}
+  }
+  let gf=null,gdip=null;
+  if(ghost){gf=forecast([...list,{t:ghost.t,k:"coffee"}]);gdip=nextDip(gf,ghost.fixed?ghost.t+60:now)}
+
+  /* sentence */
+  let head,adv="";
+  if(!today()){head=dip?w("wasCrash",{t:hm(dip.from)}):w("wasGood");adv=w("aPast")}
+  else if(!list.length||f.peak<30){head=w("none");adv=w("aNone")}
+  else{
+    head=!dip?w("goodAll"):dip.from<=now?w("dip",{t:hm(dip.from)}):dip.from<EVENING?w("crash",{t:hm(dip.from)}):w("good",{t:hm(dip.from)});
+    if(count>=S.limit)adv=w("aLimit",{n:count,m:S.limit});
+    else if(now>S.last)adv=w("aLate",{t:hm(S.last)});
+    else if(!dip||dip.from>=EVENING)adv=w("aDone");
+    else if(ghost&&ghost.fixed)adv=w("aNow",{t:hm(now+45)});
+    else if(ghost){const c=gdip?gdip.from:DAYEND;adv=w(c>=EVENING?"aHold":"aMove",{t:hm(ghost.t),c:hm(c)})}
+  }
+  $("head").textContent=head;$("advice").innerHTML=adv;
+  $("openLimits").textContent=w("limits");
+
+  drawGraph(list,now,f,dip,ghost,gf);
+
+  /* buttons */
+  $("cups").innerHTML=today()
+    ?`<button type="button" class="main" data-add="coffee">${w("coffee")}</button><button type="button" data-add="double">${w("double")}</button><button type="button" data-add="decaf">${w("decaf")}</button><button type="button" class="other" data-sheet="1">${w("other")}</button>`
+    :`<button type="button" class="main" data-sheet="1">${w("forgot")}</button>`;
+
+  /* count: one ring per cup allowed */
+  let rings="";const n=Math.max(S.limit,count);
+  for(let i=0;i<n;i++)rings+=`<circle cx="${9+i*22}" cy="9" r="7" fill="${i<count?(i>=S.limit?"var(--crash)":"var(--coffee)"):"none"}" stroke="${i>=S.limit?"var(--crash)":"var(--ink)"}" stroke-width="2"/>`;
+  $("count").innerHTML=`<svg width="${n*22}" height="18" aria-hidden="true">${rings}</svg><span>${w(count>S.limit?"over":today()?"of":"ofPast",{n:count,m:S.limit})}</span>`+(S.undo&&today()?`<button type="button" class="link" id="undo">${w("undo")}</button>`:"");
+
+  /* log */
+  $("log").innerHTML=[...list].sort((a,b)=>b.t-a.t).map(c=>`<li><button type="button" data-edit="${c.id}"><time>${hm(c.t)}</time><span>${w(c.k)}</span><u>${w("change")}</u></button></li>`).join("");
+
+  /* week */
+  const fmt=new Intl.DateTimeFormat(S.lang,{weekday:"short"}),base=new Date();
+  $("week").innerHTML=S.days.map((d,i)=>{
+    const ff=forecast(d),dd=i===6?nextDip(ff,S.now):ff.dips.find(x=>x.from<EVENING),X=t=>(t-DAY0)/(DAYEND-DAY0)*100,Y=v=>38-v/300*36;
+    const area=`M0 38 `+ff.pts.map(p=>`L${X(p.t).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(" ")+` L100 38Z`;
+    const red=dd&&dd.from<EVENING?`<clipPath id="wk${i}"><rect x="${X(dd.from)}" y="0" width="${X(Math.min(dd.to,REDSTOP))-X(dd.from)}" height="40"/></clipPath><path d="${area}" fill="var(--crash)" clip-path="url(#wk${i})"/>`:"";
+    const day=new Date(base);day.setDate(base.getDate()-(6-i));
+    return `<button type="button" aria-pressed="${S.day===i}" data-day="${i}"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${area}" fill="var(--coffee)"/>${red}<path d="M0 38.5H100" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><span>${i===6?w("today"):fmt.format(day)}</span></button>`}).join("");
+
+  $("clockLabel").textContent=w("clock",{t:hm(S.now)});
+}
+
+let GEO=null;
+function drawGraph(list,now,f,dip,ghost,gf){
+  const box=$("graph"),W=box.clientWidth||360,wide=W>=700,H=Math.round(Math.min(Math.max(W*.56,230),400));
+  const L=wide?8:20,R=W-(wide?8:20),top=30,base=H-46;
+  const ymax=Math.max(300,(gf?gf.peak:f.peak)*1.12);
+  const X=t=>L+(t-DAY0)/(DAYEND-DAY0)*(R-L),Y=v=>base-v/ymax*(base-top);
+  GEO={L,R,toT:x=>DAY0+(x-L)/(R-L)*(DAYEND-DAY0)};
+  const areaOf=p=>`M${X(DAY0)} ${base} `+p.map(q=>`L${X(q.t).toFixed(1)} ${Y(q.v).toFixed(1)}`).join(" ")+` L${X(DAYEND)} ${base}Z`;
+  const lineOf=p=>p.map((q,i)=>`${i?"L":"M"}${X(q.t).toFixed(1)} ${Y(q.v).toFixed(1)}`).join(" ");
+  const area=areaOf(f.pts),xn=X(now);
+  const reds=f.dips.filter(d=>d.from<EVENING).map(d=>({a:d.from,b:Math.min(d.to,REDSTOP)}));
+  const rect=(a,b)=>b>a?`<rect x="${X(a)}" y="0" width="${X(b)-X(a)}" height="${H}"/>`:"";
+  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${w("graphLabel")}">
+  <defs>
+    <pattern id="hatchC" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" fill="var(--coffee)"/></pattern>
+    <pattern id="hatchR" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" fill="var(--crash)"/></pattern>
+    <clipPath id="cPast"><rect x="0" y="0" width="${xn}" height="${H}"/></clipPath>
+    <clipPath id="cNext"><rect x="${xn}" y="0" width="${W-xn}" height="${H}"/></clipPath>
+    <clipPath id="cRedPast">${reds.map(r=>rect(r.a,Math.min(r.b,now))).join("")}</clipPath>
+    <clipPath id="cRedNext">${reds.map(r=>rect(Math.max(r.a,now),r.b)).join("")}</clipPath>
+  </defs>`;
+  /* hours */
+  for(let h=6;h<=24;h+=3){const x=X(h*60);s+=`<path d="M${x} ${top}V${base}" stroke="var(--ink)" stroke-opacity=".14"/><text x="${x}" y="${base+20}" text-anchor="middle">${hm(h*60)}</text>`}
+  /* what happened is solid, what is predicted is hatched, the crash is red */
+  s+=`<path d="${area}" fill="var(--coffee)" clip-path="url(#cPast)"/>
+  <path d="${area}" fill="url(#hatchC)" clip-path="url(#cNext)"/>
+  <path d="${area}" fill="var(--crash)" clip-path="url(#cRedPast)"/>
+  <g clip-path="url(#cRedNext)"><path d="${area}" fill="var(--sky)"/><path d="${area}" fill="url(#hatchR)"/></g>
+  <path d="${lineOf(f.pts)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  /* the planned coffee */
+  if(ghost&&gf)s+=`<path d="${lineOf(gf.pts.filter(p=>p.t>=ghost.t-5))}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  /* coffee window: the baseline is heavy until the last coffee time */
+  s+=`<path d="M${X(DAY0)} ${base}H${X(S.last)}" stroke="var(--ink)" stroke-width="4"/><path d="M${X(S.last)} ${base}H${X(DAYEND)}" stroke="var(--ink)" stroke-width="1.5"/>
+  <text class="tag" x="${X(S.last)}" y="${base+40}" text-anchor="middle">${w("last")} ${hm(S.last)}</text>`;
+  /* crash line and flag */
+  if(dip&&dip.from<EVENING&&dip.to>DAY0){
+    const xc=X(dip.from),yc=Y(dip.line),lab=hm(dip.from),tw=50,flip=xc+tw+4>R;
+    s+=`<path d="M${X(DAY0)} ${yc}H${X(DAYEND)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="${R}" y="${yc-7}" text-anchor="end" class="tag">${w("line")}</text>
+    <path d="M${xc} ${top-6}V${base}" stroke="var(--crash)" stroke-width="2.5"/>
+    <rect x="${flip?xc-tw:xc}" y="${top-6}" width="${tw}" height="24" fill="var(--crash)"/><text class="ontag" x="${flip?xc-tw/2:xc+tw/2}" y="${top+11}" text-anchor="middle">${lab}</text>`;
+  }
+  /* now */
+  if(today()){const tx=Math.min(Math.max(xn,L+2),R-2),end=xn>R-70;
+    s+=`<path d="M${tx} 14V${base}" stroke="var(--ink)" stroke-width="2"/><text class="tag" x="${end?tx-6:tx+6}" y="13" text-anchor="${end?"end":"start"}">${w("now")} ${hm(now)}</text>`}
+  /* each coffee is a dot on the baseline */
+  for(const c of list){const x=X(Math.min(c.t,DAYEND)),r=c.k==="double"?8:6;
+    s+=`<g class="dot" data-edit="${c.id}" role="button" tabindex="0" aria-label="${w(c.k)} ${hm(c.t)}"><circle cx="${x}" cy="${base}" r="20" fill="transparent"/><circle cx="${x}" cy="${base}" r="${r}" fill="${c.k==="decaf"?"var(--sky)":"var(--ink)"}" stroke="${c.k==="decaf"?"var(--ink)":"var(--sky)"}" stroke-width="2"/></g>`}
+  if(ghost&&!ghost.fixed){const x=X(ghost.t),base=Y(lift(ghost.t,list));
+    s+=`<g class="ghost" id="ghost" role="slider" tabindex="0" aria-label="${w("coffee")}" aria-valuemin="${Math.round(now)}" aria-valuemax="${S.last}" aria-valuenow="${ghost.t}" aria-valuetext="${hm(ghost.t)}"><circle cx="${x}" cy="${base}" r="24" fill="transparent"/><circle cx="${x}" cy="${base}" r="13" fill="var(--sky)" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3"/><path d="M${x-5} ${base}h10M${x} ${base-5}v10" stroke="var(--ink)" stroke-width="2"/></g>`}
+  box.innerHTML=s+`</svg>`;
+}
+
+/* ---------- actions ---------- */
+function add(k,t){const c=e(t,k);S.days[S.day].push(c);S.ghost=null;S.undo=c.id;draw()}
+let editing=null;
+function openSheet(id){
+  editing=id?S.days[S.day].find(c=>c.id==id):null;
+  $("entryTitle").textContent=w(editing?"edit":"add");$("entryTimeLabel").textContent=w("time");$("entryKindLabel").textContent=w("drink");
+  document.querySelectorAll("#entrySheet [data-t]").forEach(x=>x.textContent=w(x.dataset.t));
+  $("entryRemove").textContent=w("remove");$("entryRemove").hidden=!editing;$("entrySave").textContent=w("save");
+  $("entryTime").value=hm(editing?editing.t:today()?S.now-30:720);
+  $({coffee:"kindCoffee",double:"kindDouble",decaf:"kindDecaf"}[editing?editing.k:"coffee"]).checked=true;
+  $("entrySheet").showModal();
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-add],[data-sheet],[data-edit],[data-day],#undo");if(!b)return;
+  if(b.dataset.add)add(b.dataset.add,S.now);
+  else if(b.dataset.sheet)openSheet();
+  else if(b.dataset.edit){if(!dragged)openSheet(b.dataset.edit)}
+  else if(b.dataset.day){S.day=+b.dataset.day;S.ghost=null;S.undo=null;draw()}
+  else if(b.id==="undo"){S.days[6]=S.days[6].filter(c=>c.id!==S.undo);S.undo=null;S.ghost=null;draw()}
+});
+$("entryForm").addEventListener("submit",()=>{
+  const t=toMin($("entryTime").value),k=document.querySelector("input[name=kind]:checked").value;
+  if(editing){editing.t=t;editing.k=k;S.ghost=null;draw()}else{add(k,t);S.undo=null;draw()}
+});
+$("entryRemove").addEventListener("click",()=>{S.days[S.day]=S.days[S.day].filter(c=>c!==editing);S.ghost=null;$("entrySheet").close();draw()});
+for(const d of document.querySelectorAll("dialog"))d.addEventListener("click",ev=>{if(ev.target===d)d.close()});
+
+$("openLimits").addEventListener("click",()=>{
+  $("limitTitle").textContent=w("limits");$("limitCupsLabel").textContent=w("cupsDay");$("limitLastLabel").textContent=w("lastAt");$("langLabel").textContent=w("lang");
+  $("exportBtn").textContent=w("exportB");$("limitSave").textContent=w("save");$("exportNote").textContent="";
+  $("limitCups").value=S.limit;$("limitLast").value=hm(S.last);$(S.lang==="fr"?"langFr":"langEn").checked=true;$("limitSheet").showModal();
+});
+$("limitForm").addEventListener("submit",()=>{S.limit=Math.max(1,+$("limitCups").value||5);S.last=toMin($("limitLast").value);S.lang=document.querySelector("input[name=lang]:checked").value;S.ghost=null;draw()});
+$("exportBtn").addEventListener("click",async()=>{
+  const out=JSON.stringify({limit:S.limit,lastCoffee:hm(S.last),days:S.days.map(d=>d.map(c=>({time:hm(c.t),drink:c.k})))},null,1);
+  try{await navigator.clipboard.writeText(out);$("exportNote").textContent=w("copied")}catch(x){$("exportNote").textContent=w("noCopy")}
+});
+
+/* drag the planned coffee along the day */
+let dragging=false,dragged=false;
+$("graph").addEventListener("pointerdown",ev=>{if(ev.target.closest("#ghost")){dragging=true;dragged=false;$("graph").setPointerCapture(ev.pointerId);ev.preventDefault()}});
+$("graph").addEventListener("pointermove",ev=>{
+  if(!dragging)return;dragged=true;
+  const r=$("graph").getBoundingClientRect(),t=Math.round(GEO.toT(ev.clientX-r.left)/5)*5;
+  S.ghost=Math.min(Math.max(t,S.now),S.last);draw();
+});
+const drop=()=>{dragging=false;setTimeout(()=>dragged=false,0)};
+$("graph").addEventListener("pointerup",drop);$("graph").addEventListener("pointercancel",drop);
+$("graph").addEventListener("keydown",ev=>{
+  const g=ev.target.closest("#ghost"),d=ev.target.closest(".dot");
+  if(g&&(ev.key==="ArrowLeft"||ev.key==="ArrowRight")){ev.preventDefault();S.ghost=Math.min(Math.max(+g.getAttribute("aria-valuenow")+(ev.key==="ArrowLeft"?-5:5),S.now),S.last);draw();$("ghost")&&$("ghost").focus()}
+  if(d&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();openSheet(d.dataset.edit)}
+});
+
+$("clock").addEventListener("input",ev=>{S.now=+ev.target.value;S.ghost=null;S.undo=null;draw()});
+new ResizeObserver(()=>draw()).observe($("graph"));
+draw();
+</script>
+</body>
+</html>
